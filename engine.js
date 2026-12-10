@@ -521,20 +521,40 @@ ${langRule}
     await new Promise(r => setTimeout(r, 220));
     const isEn = lang === 'en-US';
     const len = isEn ? text.split(/\s+/).filter(Boolean).length : text.length;
-    const hasSolid = /具體|數據|方案|備案|底線|原則|法規|確認|溝通|data|plan|align|verify|metric|backup/i.test(text);
-    const hasWeak = /不知道|沒想過|隨便|只好|看主管|not sure|I guess/i.test(text);
-    let score = 68 + (hasSolid ? 18 : 0) + (len >= 25 ? 8 : -10) - (hasWeak ? 20 : 0);
+    const fu = String(followUpQuestion || '');
+    const isTraffic = /路口|車|圓環|國道|巷弄|罰鍰|讓/.test(fu);
+    const isCivil = /民意代表|長官|資深前輩|個資|重考|加班/.test(fu);
+    const isTeacher = /家長|學生|特教|行政|共備|髒話/.test(fu);
+    const isGrad = /論文|組員|假設|空窗期|Offer|英文文件/.test(fu);
+
+    const hasSolid = /具體|數據|方案|備案|底線|原則|法規|確認|溝通|右方|左方|減速|避讓|圓環|安全|依法|通報|同理|實驗|驗證|data|plan|align|verify|metric|backup/i.test(text);
+    const hasWeak = /不知道|沒想過|隨便|只好|看主管|不敢|算了|not sure|I guess/i.test(text);
+    let score = 68 + (hasSolid ? 18 : 0) + (len >= 22 ? 8 : -10) - (hasWeak ? 20 : 0);
     score = Math.max(35, Math.min(96, score));
     const passed = score >= 75;
+
+    let improved;
+    if (isEn) {
+      improved = 'Great follow-up. In that edge case, I would stay anchored on our core metric, transparently lay out two concrete trade-off options with timeline impact, and align early so there are zero surprises.';
+    } else if (isTraffic) {
+      improved = '依台灣路權與防禦駕駛原則：無分幹支道同等級路口「左方讓右方」、圓環「進入前禮讓環內車」、國道／狹路遇險則優先「減速、開警示、確保人員撤至安全處」，絕不搶快硬闖。';
+    } else if (isCivil) {
+      improved = '面對這類壓力情境，我會堅持「同理傾聽不對立、依法行政守紅線」：先以透明法規依據婉轉說明立場，同時主動盤點合法的替代協助管道，並即時簽報主管留存書面紀錄。';
+    } else if (isTeacher) {
+      improved = '遇到這類突發或親師爭議時，我會以「孩子安全與受教權」為最高原則：當場冷靜降溫不對吼，事後依據客觀紀錄與家長溫和對齊輔導計畫，並同步通報輔導室與行政團隊共同支援。';
+    } else if (isGrad) {
+      improved = '研究過程中遇到這類變數很常見，我會先客觀紀錄實驗證據與限制，不隱瞞負面結果，主動帶著兩個收斂後的替代假設與驗證時程找指導教授討論，確保研究品質與進度。';
+    } else {
+      improved = '很好的追問！如果真的遇到這種極端情況，我會先守住核心目標與客觀數據，同時啟動事先準備好的 Plan B，帶著兩個具體權衡方案透明向主管或合作方對齊，確保風險可控。';
+    }
+
     return {
       passed,
       score,
       comment: passed
         ? '👏 穩住了！你沒有被考官的壓力追問帶偏，既展現底線又有具體處理邏輯，這輪反擊加分！'
-        : '⚠️ 稍微被考官問晃了！接追問的秘訣是「先穩住不慌 → 1 句守住原則／數據 → 1 句給具體備案」。',
-      improved: isEn
-        ? 'Great follow-up. If that fallback scenario happens, I would first align on our non-negotiable goal with data, then activate Plan B and escalate transparently with two concrete options.'
-        : '很好的追問！如果真的遇到這種極端情況，我會先守住核心底線與客觀事實，同時啟動事先準備好的 Plan B，帶著兩個具體權衡方案透明向主管或對方說明，確保問題可控不失控。',
+        : '⚠️ 稍微被考官問晃了！接追問的秘訣是「先穩住不慌 → 1 句守住核心原則／法規或數據 → 1 句給具體備案」。',
+      improved,
       live: false
     };
   }
