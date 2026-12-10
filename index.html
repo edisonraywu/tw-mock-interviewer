@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>面試防雷考官｜台灣 AI 語音模擬面試（104 轉職・外商英文・推甄口試）</title>
+  <title>面試防雷考官 v5｜66 題台灣 AI 語音模擬面試與口試題庫</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f9;
       --surface: #ffffff;
       --ink: #0f172a;
       --muted: #526071;
       --line: #e2e8f0;
       --navy: #0f172a;
+      --navy-2: #1e293b;
       --emerald: #059669;
       --emerald-soft: #ecfdf5;
       --emerald-border: #a7f3d0;
@@ -21,11 +22,15 @@
       --amber: #d97706;
       --amber-soft: #fffbeb;
       --amber-border: #fde68a;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
       --radius: 18px;
       --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -35,37 +40,39 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 11px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-mark {
-      width: 38px; height: 38px; border-radius: 11px;
+      width: 36px; height: 36px; border-radius: 11px;
       background: var(--navy); color: #6ee7b7;
-      display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
     }
-    .brand-name { font-size: 16px; font-weight: 900; color: var(--navy); }
+    .brand-name { font-size: 15px; font-weight: 900; color: var(--navy); line-height: 1.2; }
     .brand-sub { font-size: 11px; color: var(--muted); }
     .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .pill {
-      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 999px;
       background: #f1f5f9; color: var(--muted); border: 1px solid var(--line);
+      white-space: nowrap;
     }
     .pill.live {
       background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border);
@@ -79,73 +86,86 @@
       font-family: inherit;
       font-weight: 800;
       font-size: 14px;
-      padding: 10px 15px;
+      padding: 10px 14px;
       border-radius: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.15s ease;
     }
     .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-dark { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .btn-dark:hover { background: #1e293b; }
+    .btn-dark:hover { background: var(--navy-2); }
     .btn-emerald { background: var(--emerald); color: #ffffff; border-color: var(--emerald); box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22); }
     .btn-emerald:hover { background: #047857; }
-    .btn-coral { background: var(--coral); color: #ffffff; border-color: var(--coral); }
-    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
-    .btn-lg { padding: 14px 22px; font-size: 16px; border-radius: 14px; width: 100%; }
+    .btn-amber { background: var(--amber-soft); color: #b45309; border-color: var(--amber-border); }
+    .btn-amber.saved { background: #f59e0b; color: #ffffff; border-color: #f59e0b; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+    .btn-lg { padding: 14px 18px; font-size: 15px; border-radius: 14px; width: 100%; }
 
-    .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px 64px; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 16px 14px 68px; }
 
+    /* Hero */
     .hero-box {
       background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
       border-radius: 22px;
-      padding: 24px 20px;
-      margin-bottom: 18px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
     }
     .hero-tag {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.18); color: #6ee7b7;
       border: 1px solid rgba(110, 231, 183, 0.35);
-      font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
-      margin-bottom: 12px;
+      font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+      margin-bottom: 10px;
     }
     .hero-box h1 {
       margin: 0 0 8px;
-      font-size: clamp(22px, 5vw, 30px);
+      font-size: clamp(20px, 5vw, 28px);
       line-height: 1.32;
       font-weight: 900;
     }
-    .hero-box p { margin: 0; font-size: 14px; color: #cbd5e1; }
+    .hero-box p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px;
+      padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .hero-stat {
+      font-size: 12px; font-weight: 800; color: #e2e8f0;
+      background: rgba(255,255,255,0.08);
+      padding: 5px 10px; border-radius: 10px;
+    }
+    .hero-stat b { color: #6ee7b7; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
-    .card-desc { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 900; }
+    .card-desc { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+    .section-gap { margin-top: 18px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
 
-    /* Scenario Cards */
+    /* Scenario Grid */
     .sc-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 9px;
     }
-    @media (max-width: 640px) { .sc-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .sc-grid { grid-template-columns: 1fr; } }
     .sc-card {
       border: 2px solid var(--line);
       border-radius: 14px;
-      padding: 13px;
+      padding: 12px;
       background: #ffffff;
       cursor: pointer;
       text-align: left;
@@ -157,29 +177,120 @@
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
     }
     .sc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .sc-name { font-size: 15px; font-weight: 900; color: var(--ink); }
-    .sc-badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: var(--navy); }
+    .sc-name { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+    .sc-badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: var(--navy); white-space: nowrap; }
     .sc-card.active .sc-badge { background: #d1fae5; color: #047857; }
     .sc-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
-    /* Persona toggle */
-    .seg-row {
+    /* Sub-Track Chips */
+    .track-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
     }
-    .seg-btn {
+    @media (max-width: 520px) { .track-grid { grid-template-columns: 1fr; } }
+    .track-btn {
       border: 2px solid var(--line);
-      background: #ffffff;
-      border-radius: 12px;
+      background: #f8fafc;
+      border-radius: 13px;
       padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .track-btn.active {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .track-title { font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .track-btn.active .track-title { color: #ffffff; }
+    .track-meta { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .track-btn.active .track-meta { color: #94a3b8; }
+    .track-prog {
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: #e2e8f0; color: var(--navy); white-space: nowrap; flex-shrink: 0;
+    }
+    .track-btn.active .track-prog { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+
+    /* Question Bank Browser Drawer */
+    .bank-drawer {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .bank-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 11px 13px;
       font-family: inherit;
       font-size: 13px;
+      font-weight: 900;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+    .bank-list {
+      display: none;
+      padding: 0 11px 11px;
+      border-top: 1px solid var(--line);
+    }
+    .bank-list.open { display: block; }
+    .bank-item {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bank-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bank-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .mini-tag {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #f1f5f9; color: var(--navy);
+    }
+    .mini-tag.done { background: var(--emerald-soft); color: var(--emerald); }
+    .mini-tag.en { background: var(--indigo-soft); color: var(--indigo); }
+    .bank-qtext { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+
+    /* Segmented Controls */
+    .ctrl-group { margin-bottom: 12px; }
+    .ctrl-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .seg-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    .seg-btn {
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
       color: var(--ink);
+      transition: all 0.12s;
     }
     .seg-btn.active {
       border-color: var(--navy);
@@ -187,28 +298,35 @@
       color: #ffffff;
     }
 
-    /* Presets & Fields */
-    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .chip {
-      border: 1px dashed #94a3b8;
-      background: #f8fafc;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 11px;
-      border-radius: 999px;
-      cursor: pointer;
+    /* Optional Custom Context Accordion */
+    .custom-acc {
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 13px;
+      background: #fcfdff;
+      margin-bottom: 14px;
     }
-    .chip:hover { border-style: solid; border-color: var(--emerald); background: var(--emerald-soft); color: #047857; }
+    .custom-acc summary {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .custom-acc summary::-webkit-details-marker { display: none; }
+    .custom-acc-body { margin-top: 12px; }
 
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 4px; }
     .field input, .field textarea {
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 16px; /* prevents iOS Safari auto-zoom */
       color: var(--ink);
@@ -219,63 +337,81 @@
       border-color: var(--emerald);
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
     }
-    .field textarea { resize: vertical; min-height: 76px; }
+    .field textarea { resize: vertical; min-height: 74px; }
 
-    /* Interview Stage */
+    /* Stages */
     .stage { display: none; }
     .stage.active { display: block; }
 
+    /* Interview Room */
     .q-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
+    .q-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .q-counter {
-      font-size: 13px; font-weight: 900;
+      font-size: 12.5px; font-weight: 900;
       background: var(--navy); color: #6ee7b7;
-      padding: 4px 12px; border-radius: 999px;
+      padding: 4px 11px; border-radius: 999px;
     }
+    .timer-pill {
+      font-size: 12.5px; font-weight: 900;
+      padding: 4px 11px; border-radius: 999px;
+      background: #f1f5f9; color: var(--navy); border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .timer-pill.running { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .timer-pill.warn { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .timer-pill.danger { background: var(--coral-soft); color: var(--coral); border-color: var(--coral-border); animation: pulse 1s infinite; }
+
+    .q-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 11px; }
     .q-box {
       background: #f8fafc;
       border-left: 5px solid var(--navy);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px 15px;
+      margin-bottom: 13px;
     }
-    .q-text { font-size: 18px; font-weight: 900; color: var(--navy); line-height: 1.5; margin-bottom: 8px; }
-    .q-tip { font-size: 12px; color: var(--muted); }
+    .q-focus { font-size: 12px; font-weight: 800; color: var(--emerald); margin-bottom: 4px; }
+    .q-text { font-size: 17px; font-weight: 900; color: var(--navy); line-height: 1.5; margin-bottom: 8px; }
+    .q-tip {
+      font-size: 12px; color: var(--muted);
+      background: #ffffff; border: 1px solid var(--line);
+      border-radius: 10px; padding: 7px 10px;
+    }
 
-    /* Giant Mobile Mic Button */
+    /* Mic Zone */
     .mic-zone {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 16px;
+      gap: 8px;
+      padding: 14px;
       background: #f8fafc;
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 15px;
       margin-bottom: 12px;
     }
     .mic-btn {
       width: 100%;
       max-width: 340px;
-      padding: 15px 20px;
+      padding: 14px 18px;
       border-radius: 999px;
       border: none;
       background: var(--navy);
       color: #ffffff;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
       transition: all 0.15s;
     }
@@ -288,21 +424,39 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.02); }
     }
-    .mic-hint { font-size: 12px; color: var(--muted); text-align: center; }
+    .mic-hint { font-size: 11.5px; color: var(--muted); text-align: center; }
 
-    /* Feedback Card */
-    .fb-wrap { display: none; margin-top: 16px; }
+    .ans-stats {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 6px; margin-top: 5px; font-size: 11.5px; color: var(--muted); font-weight: 700;
+    }
+
+    /* Feedback Area */
+    .fb-wrap { display: none; margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line); }
     .fb-wrap.show { display: block; }
+
+    .notice-pill {
+      display: none;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .notice-pill.show { display: block; }
 
     .score-hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding-bottom: 14px;
+      padding-bottom: 13px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
     .score-num { font-size: 46px; font-weight: 900; line-height: 1; }
     .score-num.high { color: var(--emerald); }
@@ -312,46 +466,64 @@
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 13px;
     }
-    .metric-item { background: #f8fafc; border-radius: 10px; padding: 9px 11px; }
+    .metric-item { background: #f8fafc; border-radius: 10px; padding: 8px 10px; }
     .metric-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
     .bar-bg { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar-fg { height: 100%; border-radius: 999px; background: var(--emerald); }
+    .bar-fg { height: 100%; border-radius: 999px; }
 
     .os-box {
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
       border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 12px;
-      font-size: 14px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      font-size: 13.5px;
       color: #78350f;
     }
-    .os-box strong { display: block; font-size: 13px; color: #b45309; margin-bottom: 4px; }
+    .os-box strong { display: block; font-size: 12.5px; color: #b45309; margin-bottom: 3px; }
 
     .flag-box {
       background: var(--coral-soft);
       border: 1px solid var(--coral-border);
       border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
       font-size: 13px;
       color: #881337;
     }
-    .flag-box ul { margin: 6px 0 0; padding-left: 18px; }
-    .flag-box li { margin-bottom: 4px; }
+    .flag-box ul { margin: 5px 0 0; padding-left: 18px; }
+    .flag-box li { margin-bottom: 3px; }
+
+    .surgery-box {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+    }
+    .surgery-item {
+      border-left: 3px solid var(--coral);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .surgery-bad { color: #be123c; font-weight: 800; margin-bottom: 3px; }
+    .surgery-good { color: #047857; font-weight: 700; }
 
     .rewrite-box {
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
       border-radius: 14px;
-      padding: 14px 15px;
-      margin-bottom: 12px;
+      padding: 13px 14px;
+      margin-bottom: 11px;
     }
-    .rewrite-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .rewrite-tabs { display: inline-flex; gap: 6px; margin-bottom: 10px; }
+    .rewrite-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .rewrite-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
     .rtab {
       border: 1px solid var(--emerald-border);
       background: #ffffff;
@@ -366,58 +538,100 @@
     .rtab.active { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
     .rewrite-body { font-size: 14px; color: #064e3b; white-space: pre-wrap; line-height: 1.65; }
 
-    .surgery-box {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 12px;
-    }
-    .surgery-item {
-      border-left: 3px solid var(--coral);
-      background: #f8fafc;
-      border-radius: 0 10px 10px 0;
-      padding: 9px 11px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-    .surgery-bad { color: #be123c; font-weight: 800; margin-bottom: 4px; }
-    .surgery-good { color: #047857; font-weight: 700; }
-
+    /* Round-2 Follow-up & Rebuttal Arena */
     .followup-box {
-      background: #0f172a;
+      background: var(--navy);
       color: #f8fafc;
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 16px;
-      font-size: 13px;
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
     }
-    .followup-box strong { display: block; color: #6ee7b7; margin-bottom: 4px; font-size: 12px; }
+    .followup-box strong.fu-title { display: block; color: #6ee7b7; margin-bottom: 5px; font-size: 12px; }
+    .rebuttal-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+    }
+    .rebuttal-panel.open { display: block; }
+    .rebuttal-panel textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      min-height: 76px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .rebuttal-panel textarea::placeholder { color: #94a3b8; }
+    .rebuttal-result {
+      display: none;
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .rebuttal-result.show { display: block; }
 
-    /* Final Summary */
+    /* Summary */
     .report-img-wrap {
-      max-width: 420px;
+      max-width: 400px;
       margin: 14px auto;
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
     }
     .report-img-wrap img { width: 100%; height: auto; display: block; }
-
-    .footer-legal {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.6;
+    .hist-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin: 10px 0 4px;
     }
+    .hist-chip {
+      font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: #f1f5f9; color: var(--navy); border: 1px solid var(--line);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff; border-radius: 18px; max-width: 520px; width: 100%;
+      max-height: 86vh; overflow-y: auto;
+      padding: 18px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .nb-card {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .nb-q { font-size: 13.5px; font-weight: 900; color: var(--navy); margin: 4px 0 6px; }
+    .nb-script {
+      font-size: 12.5px; color: #065f46; background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border); border-radius: 9px;
+      padding: 8px 10px; white-space: pre-wrap; margin-bottom: 6px;
+    }
+    .nb-fu { font-size: 12px; color: #9f1239; background: var(--coral-soft); border-radius: 8px; padding: 6px 9px; }
 
     .alert {
       display: none;
       background: var(--coral-soft);
       border: 1px solid var(--coral-border);
       color: #9f1239;
-      padding: 11px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
@@ -425,22 +639,19 @@
     }
     .alert.show { display: block; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    .footer-legal {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.65;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #ffffff; border-radius: 18px; max-width: 480px; width: 100%;
-      padding: 20px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
-    }
-    .modal h3 { margin: 0 0 8px; font-size: 18px; }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(16px);
       background: var(--navy); color: #ffffff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 80;
+      max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -452,12 +663,13 @@
         <div class="brand-mark">🎙️</div>
         <div>
           <div class="brand-name">面試防雷考官</div>
-          <div class="brand-sub">開口練習 → 3 秒抓踩雷話術＋90 分改寫</div>
+          <div id="brandSub" class="brand-sub">66 題分科題庫・追問反擊・考前小抄</div>
         </div>
       </div>
       <div class="top-right">
-        <span id="modePill" class="pill">免 Key 智慧抓雷模式</span>
-        <button id="openApiBtn" class="btn btn-sm">⚙️ 連接免費 Gemini</button>
+        <span id="modePill" class="pill">免 Key 66 題引擎</span>
+        <button id="openNotebookBtn" class="btn btn-sm">📒 小抄 (<span id="nbCount">0</span>)</button>
+        <button id="openApiBtn" class="btn btn-sm">⚙️ 免費 AI</button>
       </div>
     </div>
   </header>
@@ -465,96 +677,159 @@
   <main class="wrap">
     <div id="errorBox" class="alert"></div>
 
-    <!-- STAGE 1: 30 秒設定 -->
+    <!-- ==================== STAGE 1: 考科與題庫大廳 ==================== -->
     <section id="stageSetup" class="stage active">
       <div class="hero-box">
-        <div class="hero-tag">🇹🇼 104 轉職・外商英文・推甄教甄・證照國考題庫</div>
-        <h1>明天就要面試或口試怕踩雷？<br />先讓 AI 嚴格考官當面電你 3 題。</h1>
-        <p>手機直接開口回答，3 秒看穿「考官心裡真實 OS」、抓出扣分地雷句，直接給你可直接背的 90 分高情商逐字稿。</p>
+        <div id="heroTag" class="hero-tag">🇹🇼 66 題台灣原創題庫・4 大場景 × 11 子考科獨立不混題</div>
+        <h1>明天就要面試或口試怕踩雷？<br />挑考科，先讓 AI 考官電你一輪。</h1>
+        <p>支援 104 轉職、外商英文、推甄教甄、多益口說、公職國營、駕照法規——開倒數計時語音作答、現場接招追問，錯題一鍵存進考前小抄本。</p>
+        <div class="hero-stats">
+          <div class="hero-stat">📚 題庫進度：<b id="statPracticed">0 / 66</b> 題</div>
+          <div class="hero-stat">📒 考前小抄：<b id="statNotebook">0</b> 題</div>
+          <div class="hero-stat">📈 最近成績：<b id="statLastScore">尚未實戰</b></div>
+        </div>
       </div>
 
       <div class="card">
-        <h2>1. 選擇面試場景</h2>
-        <p class="card-desc">所有題目皆原創或依你貼上的職缺即時生成，手機可直接語音作答。</p>
+        <h2>1. 選擇大場景（4 選 1）</h2>
+        <p class="card-desc">點開後再挑下方專屬子考科，每個考科完全獨立，絕不混題！</p>
         <div id="scenarioGrid" class="sc-grid"></div>
 
-        <h2>2. 選擇考官風格</h2>
-        <p class="card-desc">怕上戰場被問倒？建議直接選「嚴格主管」最有效。</p>
-        <div class="seg-row">
-          <button type="button" class="seg-btn active" data-persona="strict">🧐 嚴格主管（專抓漏洞＋毒舌 OS）</button>
-          <button type="button" class="seg-btn" data-persona="friendly">🙂 親切人資（溫柔引導＋鼓勵）</button>
-        </div>
+        <div class="section-gap">
+          <h2>2. 選擇專屬子考科（11 科獨立不混題）</h2>
+          <p class="card-desc">每次抽題會自動「優先抽你沒練過的新題」，也可直接展開題庫指定單題特訓。</p>
+          <div id="trackGrid" class="track-grid"></div>
 
-        <h2>3. 貼上職缺或經歷（選填，越具體越準！）</h2>
-        <p class="card-desc">點下方熱門職位一鍵帶入，或直接貼 104 職缺說明／你的備審重點。</p>
-        <div id="presetRow" class="preset-row"></div>
-
-        <div class="field">
-          <label for="roleInput">應徵職位／報考系所</label>
-          <input id="roleInput" type="text" placeholder="例：科技業產品經理 PM / 外商營運 / 資管所推甄" />
-        </div>
-        <div class="field">
-          <label for="jdInput">職缺說明（104 JD）或口試重點</label>
-          <textarea id="jdInput"></textarea>
-        </div>
-        <div class="field">
-          <label for="resumeInput">你的簡短經歷亮點</label>
-          <textarea id="resumeInput"></textarea>
-        </div>
-
-        <button id="startInterviewBtn" class="btn btn-emerald btn-lg">🎙️ 開始 3 題模擬面試（免註冊）</button>
-      </div>
-    </section>
-
-    <!-- STAGE 2: 沉浸式 3 題實戰 -->
-    <section id="stageInterview" class="stage">
-      <div class="card">
-        <div class="q-header">
-          <span id="qCounter" class="q-counter">第 1 / 3 題</span>
-          <div style="display:flex; gap:6px;">
-            <button id="speakQBtn" class="btn btn-sm">🔊 聽考官唸題目</button>
-            <button id="backSetupBtn" class="btn btn-sm">← 重選場景</button>
+          <!-- 完整題庫瀏覽抽屜 -->
+          <div class="bank-drawer">
+            <button type="button" id="toggleBankBtn" class="bank-toggle">
+              <span id="bankToggleLabel">📚 瀏覽本考科全部 6 題・指定單題特訓</span>
+              <span id="bankArrow">▾ 展開</span>
+            </button>
+            <div id="bankList" class="bank-list"></div>
           </div>
         </div>
 
+        <div class="section-gap">
+          <h2>3. 考場實戰設定</h2>
+          <div class="ctrl-group">
+            <div class="ctrl-label">每次抽題數量（智慧優先出未練新題）</div>
+            <div class="seg-2">
+              <button type="button" class="seg-btn active" data-qcount="3">⚡ 3 題快刷（約 5 分鐘）</button>
+              <button type="button" class="seg-btn" data-qcount="5">🔥 5 題完整模擬（約 10 分鐘）</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">每題考場倒數計時（模擬真實壓迫感）</div>
+            <div class="seg-3">
+              <button type="button" class="seg-btn active" data-timer="60">⏱️ 60 秒衝刺</button>
+              <button type="button" class="seg-btn" data-timer="90">⏱️ 90 秒從容</button>
+              <button type="button" class="seg-btn" data-timer="0">♾️ 不限時</button>
+            </div>
+          </div>
+          <div class="ctrl-group" style="margin-bottom:14px;">
+            <div class="ctrl-label">考官風格</div>
+            <div class="seg-2">
+              <button type="button" class="seg-btn active" data-persona="strict">🧐 嚴格考官（專抓漏洞＋毒舌 OS）</button>
+              <button type="button" class="seg-btn" data-persona="friendly">🙂 親切考官（專業引導＋實戰建議）</button>
+            </div>
+          </div>
+
+          <!-- 選填客製折疊（接免費 AI 時客製新題） -->
+          <details class="custom-acc" id="customDetails">
+            <summary>
+              <span>✨ 進階選填：貼上你的 104 職缺／履歷（接免費 AI 時客製新題）</span>
+              <span style="font-size:11px; color:var(--muted);">點我展開 ▾</span>
+            </summary>
+            <div class="custom-acc-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:var(--muted);">留空＝直接從 66 題分科題庫智慧抽題；有填＋連免費 AI＝為你即時生成專屬新題。</span>
+                <button type="button" id="fillTrackCtxBtn" class="btn btn-xs">📋 帶入本考科範例</button>
+              </div>
+              <div class="field">
+                <label for="roleInput">應徵職位／報考考科名稱</label>
+                <input id="roleInput" type="text" placeholder="留空會自動帶入目前選取的子考科名稱" />
+              </div>
+              <div class="field">
+                <label for="jdInput">職缺說明（104 JD）或口試範圍</label>
+                <textarea id="jdInput"></textarea>
+              </div>
+              <div class="field" style="margin-bottom:4px;">
+                <label for="resumeInput">你的簡短經歷亮點</label>
+                <textarea id="resumeInput"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <button id="startInterviewBtn" class="btn btn-emerald btn-lg">🎙️ 開始 3 題實戰模擬（免註冊）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: 沉浸式考場實戰 ==================== -->
+    <section id="stageInterview" class="stage">
+      <div class="card">
+        <div id="stageNotice" class="notice-pill"></div>
+
+        <div class="q-header">
+          <div class="q-badges">
+            <span id="qCounter" class="q-counter">第 1 / 3 題</span>
+            <span id="qDiffTag" class="mini-tag">🔥 必考</span>
+            <span id="qLangTag" class="mini-tag">🇹🇼 中文辨識</span>
+          </div>
+          <button type="button" id="timerPill" class="timer-pill" title="點一下可暫停或重設倒數">⏱️ 01:00</button>
+        </div>
+
+        <div class="q-actions">
+          <button type="button" id="speakQBtn" class="btn btn-sm">🔊 聽考官唸題目</button>
+          <button type="button" id="backSetupBtn" class="btn btn-sm">← 回題庫選單</button>
+        </div>
+
         <div class="q-box">
-          <div id="qFocusBadge" style="font-size:12px; font-weight:800; color:var(--emerald); margin-bottom:4px;"></div>
+          <div id="qFocusBadge" class="q-focus"></div>
           <div id="qText" class="q-text"></div>
           <div id="qTip" class="q-tip"></div>
         </div>
 
         <div class="mic-zone">
           <button id="micBtn" class="mic-btn" type="button">🎙️ 按一下開始語音回答</button>
-          <div id="micStatus" class="mic-hint">支援 iPhone / Android / Chrome 語音即時轉文字；若在外面不方便開口，可直接打字或點下方範例測試</div>
+          <div id="micStatus" class="mic-hint">支援 iPhone / Android / Chrome 即時語音轉文字；會依本題語言自動切中文或英文辨識</div>
         </div>
 
         <div class="field">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; flex-wrap:wrap; gap:6px;">
             <label for="answerInput" style="margin:0;">你的回答逐字稿（說完可微調，或直接打字）</label>
-            <button type="button" id="fillBadBtn" class="btn btn-sm" style="color:var(--coral); border-color:var(--coral-border); background:var(--coral-soft);">💥 試填一段「常踩雷回答」看抓雷效果</button>
+            <button type="button" id="fillBadBtn" class="btn btn-xs" style="color:var(--coral); border-color:var(--coral-border); background:var(--coral-soft);">💥 試填這題常見踩雷回答</button>
           </div>
-          <textarea id="answerInput" style="min-height:110px;" placeholder="按下上方麥克風直接開口回答，或在這裡打字..."></textarea>
+          <textarea id="answerInput" style="min-height:108px;" placeholder="按下上方麥克風直接開口回答，或在這裡打字..."></textarea>
+          <div class="ans-stats">
+            <span id="ansLenStat">目前 0 字（預估口說約 0 秒）</span>
+            <span id="ansTargetHint">建議篇幅：45–120 字</span>
+          </div>
         </div>
 
-        <button id="submitAnsBtn" class="btn btn-dark btn-lg">⚡ 送出這題，看面試官真實 OS 與評分</button>
+        <button id="submitAnsBtn" class="btn btn-dark btn-lg">⚡ 送出這題，看考官真實 OS 與評分</button>
 
         <!-- 單題即時診斷結果 -->
         <div id="fbWrap" class="fb-wrap">
+          <div id="fbNotice" class="notice-pill"></div>
+
           <div class="score-hero">
             <div>
               <div style="font-size:12px; font-weight:800; color:var(--muted);">本題綜合評分</div>
               <div id="fbScoreNum" class="score-num">68</div>
             </div>
-            <div style="flex:1; min-width:190px;">
-              <div id="fbVerdict" style="font-size:16px; font-weight:900; color:var(--ink);"></div>
-              <div id="fbEngineTag" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+            <div style="flex:1; min-width:170px;">
+              <div id="fbVerdict" style="font-size:15.5px; font-weight:900; color:var(--ink);"></div>
+              <div id="fbEngineTag" style="font-size:11.5px; color:var(--muted); margin-top:2px;"></div>
             </div>
+            <button type="button" id="saveNbBtn" class="btn btn-sm btn-amber">⭐ 存進小抄本</button>
           </div>
 
           <div id="fbMetrics" class="metrics-grid"></div>
 
           <div class="os-box">
-            <strong>💭 面試官心裡真實 OS：</strong>
+            <strong>💭 考官心裡真實 OS：</strong>
             <span id="fbOS"></span>
           </div>
 
@@ -570,84 +845,121 @@
 
           <div class="rewrite-box">
             <div class="rewrite-head">
-              <strong style="color:#047857; font-size:14px;">✨ 90 分可直接背的高情商改寫稿</strong>
-              <button type="button" id="copyRewriteBtn" class="btn btn-sm">📋 複製這版</button>
+              <strong style="color:#047857; font-size:13.5px;">✨ 90 分可直接背的高分改寫稿</strong>
+              <div style="display:flex; gap:5px;">
+                <button type="button" id="speakRewriteBtn" class="btn btn-xs">🔊 聽唸法</button>
+                <button type="button" id="copyRewriteBtn" class="btn btn-xs">📋 複製</button>
+              </div>
             </div>
             <div class="rewrite-tabs">
               <button type="button" class="rtab active" data-rw="short">🎯 30 秒自然口語版</button>
-              <button type="button" class="rtab" data-rw="pro">🏆 進階高薪／高分架構版</button>
+              <button type="button" class="rtab" data-rw="pro">🏆 進階高分架構版</button>
             </div>
             <div id="fbRewrite" class="rewrite-body"></div>
           </div>
 
+          <!-- 第二輪互動壓力追問反擊 -->
           <div id="fbFollowUpBox" class="followup-box" style="display:none;">
-            <strong>🔥 主管聽完後，80% 會緊咬你的下一句壓力追問（先想好防身答案！）</strong>
-            <span id="fbFollowUp"></span>
+            <strong class="fu-title">🔥 考官聽完後，80% 會緊咬你的下一句壓力追問：</strong>
+            <div id="fbFollowUp" style="margin-bottom:10px; line-height:1.55;"></div>
+            <button type="button" id="openRebuttalBtn" class="btn btn-sm" style="background:#10b981; color:#ffffff; border-color:#10b981;">⚔️ 立刻接招反擊這句追問！（第二輪實戰）</button>
+
+            <div id="rebuttalPanel" class="rebuttal-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:#cbd5e1; font-weight:700;">用 2–3 句穩住原則＋給具體備案：</span>
+                <button type="button" id="rebuttalMicBtn" class="btn btn-xs" style="background:rgba(255,255,255,0.12); color:#ffffff; border-color:rgba(255,255,255,0.22);">🎙️ 語音反擊</button>
+              </div>
+              <textarea id="rebuttalInput" placeholder="直接輸入或按語音說出你的防身反擊回答..."></textarea>
+              <button type="button" id="submitRebuttalBtn" class="btn btn-emerald btn-sm" style="width:100%; padding:10px;">⚡ 送出反擊，看有沒有頂住壓力！</button>
+              <div id="rebuttalResult" class="rebuttal-result"></div>
+            </div>
           </div>
 
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" id="retryQBtn" class="btn" style="flex:1;">🔁 再答一次這題衝高分</button>
-            <button type="button" id="nextQBtn" class="btn btn-emerald" style="flex:2; padding:13px;">下一題 →</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="retryQBtn" class="btn" style="flex:1; min-width:130px;">🔁 再答一次衝高分</button>
+            <button type="button" id="nextQBtn" class="btn btn-emerald" style="flex:2; min-width:170px; padding:12px;">下一題 →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STAGE 3: 總結成績單與分享戰報卡 -->
+    <!-- ==================== STAGE 3: 總結戰報卡與進步軌跡 ==================== -->
     <section id="stageSummary" class="stage">
       <div class="card" style="text-align:center;">
-        <div style="font-size:13px; font-weight:900; color:var(--emerald); margin-bottom:4px;">🎉 3 題實戰模擬完成！</div>
-        <h2 style="font-size:22px; margin-bottom:6px;">你的模擬面試防雷戰報卡</h2>
-        <p class="card-desc">長按圖片或點下方按鈕即可存成 PNG 分享到 Threads / Dcard，也可以一鍵帶走全部 3 題 90 分逐字稿！</p>
+        <div id="sumKicker" style="font-size:13px; font-weight:900; color:var(--emerald); margin-bottom:4px;">🎉 實戰模擬完成！</div>
+        <h2 style="font-size:21px; margin-bottom:4px;">你的防雷實戰戰報卡</h2>
+        <p class="card-desc">長按圖片或點下方下載成 PNG 分享到 Threads / Dcard，也可以一鍵帶走全部 90 分逐字稿！</p>
+
+        <div id="sumHistStrip" class="hist-strip"></div>
 
         <div class="report-img-wrap">
           <img id="reportCardImg" alt="模擬面試戰報卡" />
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:440px; margin:16px auto;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; max-width:440px; margin:14px auto;">
           <button id="downloadReportBtn" class="btn btn-emerald">⬇️ 下載戰報卡 PNG</button>
           <button id="copyAllScriptsBtn" class="btn btn-dark">📋 複製全部 90 分稿</button>
         </div>
 
-        <button id="restartBtn" class="btn" style="margin-top:6px;">🔄 換一個職位／場景再練一輪</button>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button id="anotherRoundBtn" class="btn btn-amber">🔄 同考科再抽一輪新題</button>
+          <button id="restartBtn" class="btn">← 回題庫換考科</button>
+        </div>
       </div>
     </section>
 
     <footer class="footer-legal">
-      本工具所有面試題目皆為原創設計或依使用者輸入之職缺與經歷即時生成，非任何測驗官方機構授權題庫。<br />
-      練習內容僅在本次使用，免註冊、本站不留存個人履歷；若連接免費 Gemini AI，文字將送往 Google API 進行單次評分。
+      本工具 66 題高頻考題皆為台灣原創實戰設計或依使用者輸入之背景即時生成，非任何測驗官方機構授權題庫。<br />
+      免註冊、不蒐集個資；考前小抄本與練習進度僅保存在你的本機瀏覽器。若連接免費 AI，單次回答文字將送往對應模型 API 進行評分。
     </footer>
   </main>
 
-  <!-- 免費 Gemini API Modal -->
+  <!-- ==================== 免費 AI API Modal ==================== -->
   <div id="apiModal" class="modal-backdrop">
     <div class="modal">
-      <h3>⚙️ 連接免費 AI 考官（支援 Gemini／Groq，皆免費免綁卡）</h3>
-      <div style="background:var(--emerald-soft); border:1px solid var(--emerald-border); border-radius:12px; padding:11px 13px; font-size:13px; color:#065f46; margin-bottom:14px;">
-        <strong>支援兩種免費金鑰（自動偵測）：</strong><br />
-        • <strong>Google AI Studio（<code>AIza...</code>）</strong>：會自動輪替 Gemini Flash 與 <strong>Gemma 獨立備援池</strong>防塞車。<br />
-        • <strong>Groq 免費高速鍵（<code>gsk_...</code>，最推！）</strong>：到 <code>console.groq.com</code> 免費申請（免綁卡），<strong>0.5 秒出題評分幾乎不塞車</strong>！<br />
-        • 若尖峰時刻外部伺服器全線塞車，系統會自動無縫切換本機 v2 引擎不斷線。
+      <h3>⚙️ 連接免費 AI 考官（支援 Gemini／Groq，免綁卡）</h3>
+      <div style="background:var(--emerald-soft); border:1px solid var(--emerald-border); border-radius:12px; padding:11px 13px; font-size:12.5px; color:#065f46; margin-bottom:13px;">
+        <strong>支援兩種免費金鑰（貼上自動辨識）：</strong><br />
+        • <strong>Groq 免費極速鍵（<code>gsk_...</code>，最推薦！）</strong>：至 <code>console.groq.com</code> 免費領取，0.5 秒評分幾乎不塞車。<br />
+        • <strong>Google AI Studio（<code>AIza...</code>）</strong>：自動輪替 Gemini Flash 與 Gemma 獨立備援池。<br />
+        • <strong>不斷線保證</strong>：若尖峰時刻免費伺服器全線忙碌，系統會無縫切回本機 66 題智慧引擎，絕不卡死！
       </div>
       <div class="field">
         <label for="apiKeyInput">免費 API Key（貼 AIza... 或 gsk_...，留空用免 Key 模式）</label>
         <input id="apiKeyInput" type="password" placeholder="AIzaSy... 或 gsk_..." autocomplete="off" />
       </div>
       <div class="field">
-        <label for="proxyInput">或安全代理網址（公開商業營運時使用）</label>
+        <label for="proxyInput">或安全代理網址（未來公開商業收費時使用）</label>
         <input id="proxyInput" type="url" placeholder="https://your-worker.workers.dev/interview" autocomplete="off" />
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
-        <button id="clearApiBtn" class="btn">切回免 Key 模式</button>
-        <button id="closeApiBtn" class="btn">取消</button>
-        <button id="saveApiBtn" class="btn btn-emerald">儲存設定</button>
+        <button id="clearApiBtn" class="btn btn-sm">切回免 Key 模式</button>
+        <button id="closeApiBtn" class="btn btn-sm">取消</button>
+        <button id="saveApiBtn" class="btn btn-sm btn-emerald">儲存設定</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== 考前小抄本 & 進步紀錄 Modal ==================== -->
+  <div id="notebookModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0;">📒 考前防雷小抄本 & 進步紀錄</h3>
+        <button id="closeNbBtn" class="btn btn-xs">✕ 關閉</button>
+      </div>
+      <div class="seg-2" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn active" data-nbtab="notes">⭐ 我的防雷小抄</button>
+        <button type="button" class="seg-btn" data-nbtab="history">📈 歷史分數紀錄</button>
+      </div>
+      <div id="nbTabNotes"></div>
+      <div id="nbTabHistory" style="display:none;"></div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <script src="./engine.js?v=4"></script>
+  <script src="./question-bank.js?v=5"></script>
+  <script src="./engine.js?v=5"></script>
   <script>
     (function () {
       'use strict';
@@ -656,21 +968,41 @@
 
       const state = {
         scenarioId: 'job104',
+        trackId: 'job_general',
+        qCount: 3,
+        timerLimit: 60,
         persona: 'strict',
+        bankOpen: false,
         questions: [],
         currentIdx: 0,
         results: [],
         rewriteTab: 'short',
+        isSingleDrill: false,
+        // timer
+        timerSec: 60,
+        timerRunning: false,
+        timerHandle: null,
+        // speech
         recognition: null,
-        isRecording: false
+        isRecording: false,
+        rebuttalRec: null,
+        isRebuttalRec: false
       };
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
       function toast(msg) {
         const t = $('toast');
         t.textContent = msg;
         t.classList.add('show');
         clearTimeout(window._tTimer);
-        window._tTimer = setTimeout(() => t.classList.remove('show'), 2200);
+        window._tTimer = setTimeout(() => t.classList.remove('show'), 2300);
       }
 
       function showError(msg) {
@@ -682,16 +1014,14 @@
       }
 
       function showStage(id) {
+        stopTimer();
+        stopRecording();
+        stopRebuttalRecording();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         ['stageSetup', 'stageInterview', 'stageSummary'].forEach(s => {
           $(s).classList.toggle('active', s === id);
         });
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function refreshModePill() {
-        const live = Eng.isLiveConfigured();
-        $('modePill').textContent = live ? 'Gemini AI 真人考官已連線' : '免 Key 智慧抓雷模式';
-        $('modePill').classList.toggle('live', live);
       }
 
       async function copyText(text) {
@@ -709,44 +1039,166 @@
         }
       }
 
-      /* 渲染場景卡片與熱門職缺預設 */
+      /* ==================== 狀態統計與 Mode Pill ==================== */
+
+      function refreshHeaderAndStats() {
+        const totalQ = Eng.getTotalQuestionCount();
+        const practiced = Eng.getPracticedSet().size;
+        const nbLen = Eng.getNotebook().length;
+        const hist = Eng.getHistory();
+
+        $('brandSub').textContent = `${totalQ} 題分科題庫・追問反擊・考前小抄`;
+        $('heroTag').textContent = `🇹🇼 ${totalQ} 題台灣原創題庫・4 大場景 × 11 子考科獨立不混題`;
+        $('nbCount').textContent = String(nbLen);
+        $('statPracticed').textContent = `${practiced} / ${totalQ}`;
+        $('statNotebook').textContent = String(nbLen);
+        $('statLastScore').textContent = hist.length ? `${hist[0].avgScore} 分（${hist[0].date}）` : '尚未實戰';
+
+        const cfg = Eng.getApiConfig();
+        const pill = $('modePill');
+        if (cfg.proxyUrl) {
+          pill.textContent = '雲端代理 AI 已連線';
+          pill.classList.add('live');
+        } else if (/^gsk_/i.test(cfg.apiKey)) {
+          pill.textContent = 'Groq 極速 AI 已連線';
+          pill.classList.add('live');
+        } else if (cfg.apiKey) {
+          pill.textContent = 'Gemini AI 已連線';
+          pill.classList.add('live');
+        } else {
+          pill.textContent = `免 Key ${totalQ} 題引擎`;
+          pill.classList.remove('live');
+        }
+      }
+
+      /* ==================== 場景 / 子考科 / 完整題庫抽屜 ==================== */
+
       function renderScenarios() {
-        $('scenarioGrid').innerHTML = Object.values(Eng.SCENARIOS).map(sc => `
+        const bank = Eng.getBank();
+        $('scenarioGrid').innerHTML = Object.values(bank).map(sc => `
           <button type="button" class="sc-card ${state.scenarioId === sc.id ? 'active' : ''}" data-sc="${sc.id}">
             <div class="sc-head">
-              <span class="sc-name">${sc.icon} ${sc.shortName}</span>
-              <span class="sc-badge">${sc.badge}</span>
+              <span class="sc-name">${sc.icon} ${esc(sc.shortName)}</span>
+              <span class="sc-badge">${esc(sc.badge)}</span>
             </div>
-            <div class="sc-desc">${sc.desc}</div>
+            <div class="sc-desc">${esc(sc.desc)}</div>
           </button>
         `).join('');
 
         $('scenarioGrid').querySelectorAll('[data-sc]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.scenarioId = btn.dataset.sc;
+            const sc = bank[state.scenarioId];
+            state.trackId = sc.tracks[0].id;
             renderScenarios();
-            renderPresets();
+            renderTracks();
           });
         });
       }
 
-      function renderPresets() {
-        const sc = Eng.SCENARIOS[state.scenarioId];
-        $('jdInput').placeholder = sc.jdPlaceholder;
-        $('resumeInput').placeholder = sc.resumePlaceholder;
-        $('presetRow').innerHTML = sc.presets.map((p, idx) =>
-          `<button type="button" class="chip" data-pre="${idx}">${p.label}</button>`
-        ).join('');
-        $('presetRow').querySelectorAll('[data-pre]').forEach(btn => {
+      function renderTracks() {
+        const bank = Eng.getBank();
+        const sc = bank[state.scenarioId];
+        const practiced = Eng.getPracticedSet();
+        $('jdInput').placeholder = sc.jdPlaceholder || '';
+        $('resumeInput').placeholder = sc.resumePlaceholder || '';
+
+        $('trackGrid').innerHTML = sc.tracks.map(tr => {
+          const doneCnt = tr.questions.filter(q => practiced.has(q.qKey)).length;
+          const isEn = tr.questions[0]?.lang === 'en-US';
+          return `
+            <button type="button" class="track-btn ${state.trackId === tr.id ? 'active' : ''}" data-tr="${tr.id}">
+              <div>
+                <div class="track-title">${esc(tr.label)}</div>
+                <div class="track-meta">${isEn ? '🇺🇸 英文語音辨識' : '🇹🇼 台灣繁中口語'}・${esc(tr.role)}</div>
+              </div>
+              <span class="track-prog">已練 ${doneCnt}/${tr.questions.length}</span>
+            </button>
+          `;
+        }).join('');
+
+        $('trackGrid').querySelectorAll('[data-tr]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const p = sc.presets[Number(btn.dataset.pre)];
-            $('roleInput').value = p.role;
-            $('jdInput').value = p.jd;
-            $('resumeInput').value = p.resume;
-            toast(`已帶入「${p.role}」範例，直接按開始面試！`);
+            state.trackId = btn.dataset.tr;
+            renderTracks();
+          });
+        });
+
+        renderBankDrawer();
+        updateStartButtonText();
+      }
+
+      function renderBankDrawer() {
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        if (!track) return;
+        const practiced = Eng.getPracticedSet();
+        const doneCnt = track.questions.filter(q => practiced.has(q.qKey)).length;
+
+        $('bankToggleLabel').textContent = `📚 瀏覽「${track.label.replace(/\s*\(\d+題\)/, '')}」全部 ${track.questions.length} 題（已練 ${doneCnt}/${track.questions.length}）`;
+        $('bankArrow').textContent = state.bankOpen ? '▴ 收合' : '▾ 展開挑題';
+        $('bankList').classList.toggle('open', state.bankOpen);
+
+        $('bankList').innerHTML = track.questions.map((q, idx) => {
+          const isDone = practiced.has(q.qKey);
+          const isEn = q.lang === 'en-US';
+          return `
+            <div class="bank-item">
+              <div class="bank-item-top">
+                <div class="bank-tags">
+                  <span class="mini-tag">#${idx + 1} ${esc(q.tag)}</span>
+                  <span class="mini-tag">${esc(q.focus)}</span>
+                  ${isEn ? '<span class="mini-tag en">🇺🇸 EN</span>' : ''}
+                  ${isDone ? '<span class="mini-tag done">✓ 已練過</span>' : ''}
+                </div>
+                <button type="button" class="btn btn-xs btn-dark" data-drill="${q.qKey}">專練這題 →</button>
+              </div>
+              <div class="bank-qtext">${esc(q.q)}</div>
+            </div>
+          `;
+        }).join('');
+
+        $('bankList').querySelectorAll('[data-drill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            startPractice({ specificQKey: btn.dataset.drill });
           });
         });
       }
+
+      function updateStartButtonText() {
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        if (!track) return;
+        const cleanName = track.label.replace(/\s*\(\d+題\)/, '');
+        $('startInterviewBtn').textContent = `🎙️ 開始「${cleanName}」${state.qCount} 題實戰（優先抽新題）`;
+      }
+
+      $('toggleBankBtn').addEventListener('click', () => {
+        state.bankOpen = !state.bankOpen;
+        renderBankDrawer();
+      });
+
+      $('fillTrackCtxBtn').addEventListener('click', () => {
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        if (!track) return;
+        $('roleInput').value = track.role;
+        $('jdInput').value = track.jd;
+        $('resumeInput').value = track.resume;
+        toast(`已帶入「${track.role}」範例背景！`);
+      });
+
+      document.querySelectorAll('[data-qcount]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.qCount = Number(btn.dataset.qcount);
+          document.querySelectorAll('[data-qcount]').forEach(b => b.classList.toggle('active', Number(b.dataset.qcount) === state.qCount));
+          updateStartButtonText();
+        });
+      });
+
+      document.querySelectorAll('[data-timer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.timerLimit = Number(btn.dataset.timer);
+          document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', Number(b.dataset.timer) === state.timerLimit));
+        });
+      });
 
       document.querySelectorAll('[data-persona]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -755,302 +1207,683 @@
         });
       });
 
-      /* 語音合成（聽考官唸題目） */
-      function speakCurrentQuestion() {
+      /* ==================== 考場倒數計時器 ==================== */
+
+      function formatSec(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderTimerPill() {
+        const pill = $('timerPill');
+        pill.classList.remove('running', 'warn', 'danger');
+        if (!state.timerLimit) {
+          pill.textContent = '♾️ 不限時';
+          return;
+        }
+        if (state.timerSec <= 0) {
+          pill.textContent = '⏰ 時間到！快收尾';
+          pill.classList.add('danger');
+          return;
+        }
+        pill.textContent = `${state.timerRunning ? '⏱️' : '⏸️'} ${formatSec(state.timerSec)}`;
+        if (state.timerSec <= 10) pill.classList.add('danger');
+        else if (state.timerSec <= 20) pill.classList.add('warn');
+        else if (state.timerRunning) pill.classList.add('running');
+      }
+
+      function stopTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        state.timerRunning = false;
+      }
+
+      function resetTimer() {
+        stopTimer();
+        state.timerSec = state.timerLimit;
+        renderTimerPill();
+      }
+
+      function startTimerIfNeeded() {
+        if (!state.timerLimit || state.timerRunning || state.timerSec <= 0) return;
+        state.timerRunning = true;
+        renderTimerPill();
+        state.timerHandle = setInterval(() => {
+          state.timerSec = Math.max(0, state.timerSec - 1);
+          renderTimerPill();
+          if (state.timerSec === 0) {
+            stopTimer();
+            toast('⏰ 倒數結束！建議立刻用一句總結收尾並送出。');
+          }
+        }, 1000);
+      }
+
+      $('timerPill').addEventListener('click', () => {
+        if (!state.timerLimit) return;
+        if (state.timerRunning) {
+          stopTimer();
+          renderTimerPill();
+        } else if (state.timerSec <= 0) {
+          resetTimer();
+          startTimerIfNeeded();
+        } else {
+          startTimerIfNeeded();
+        }
+      });
+
+      /* ==================== 語音唸題 / 唸範本 / 語音作答 ==================== */
+
+      function speakText(text, lang) {
         if (!('speechSynthesis' in window)) {
           toast('目前瀏覽器不支援語音朗讀');
           return;
         }
         window.speechSynthesis.cancel();
-        const q = state.questions[state.currentIdx];
-        if (!q) return;
-        const utter = new SpeechSynthesisUtterance(q.q);
-        utter.lang = Eng.SCENARIOS[state.scenarioId].lang;
-        utter.rate = utter.lang === 'en-US' ? 0.96 : 1.05;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang || 'zh-TW';
+        utter.rate = utter.lang === 'en-US' ? 0.95 : 1.05;
         window.speechSynthesis.speak(utter);
       }
 
-      /* 語音辨識（開口回答即時轉文字） */
       function stopRecording() {
         if (state.recognition && state.isRecording) {
           try { state.recognition.stop(); } catch {}
         }
         state.isRecording = false;
         $('micBtn').classList.remove('recording');
-        $('micBtn').textContent = '🎙️ 按一下開始語音回答';
+        const curQ = state.questions[state.currentIdx];
+        const langLbl = curQ?.lang === 'en-US' ? '🇺🇸 英文語音回答' : '🇹🇼 中文語音回答';
+        $('micBtn').textContent = `🎙️ 按一下開始${langLbl}`;
       }
 
       function toggleRecording() {
-        if (state.isRecording) {
-          stopRecording();
-          return;
-        }
+        if (state.isRecording) { stopRecording(); return; }
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           toast('此瀏覽器不支援語音輸入，請直接打字作答！');
           $('answerInput').focus();
           return;
         }
+        const curQ = state.questions[state.currentIdx];
         const rec = new SR();
-        rec.lang = Eng.SCENARIOS[state.scenarioId].lang;
+        rec.lang = curQ?.lang || 'zh-TW';
         rec.continuous = true;
         rec.interimResults = true;
 
         const baseText = $('answerInput').value.trim();
         let finalChunk = '';
-
         rec.onstart = () => {
           state.isRecording = true;
+          startTimerIfNeeded();
           $('micBtn').classList.add('recording');
-          $('micBtn').textContent = '⏹️ 正在聆聽中…（說完再點一下停止）';
-          $('micStatus').textContent = `辨識語言：${rec.lang === 'en-US' ? 'English (US)' : '繁體中文（台灣）'}`;
+          $('micBtn').textContent = '⏹️ 正在聆聽（講完按一下停止）';
+          $('micStatus').textContent = `🟢 麥克風收音中（${rec.lang === 'en-US' ? 'English' : '台灣中文'}）…`;
         };
-        rec.onresult = (e) => {
+        rec.onresult = e => {
           let interim = '';
           for (let i = e.resultIndex; i < e.results.length; i++) {
-            const txt = e.results[i][0].transcript;
-            if (e.results[i].isFinal) finalChunk += txt;
-            else interim += txt;
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalChunk += t;
+            else interim += t;
           }
-          $('answerInput').value = [baseText, (finalChunk + interim).trim()].filter(Boolean).join(rec.lang === 'en-US' ? ' ' : '，');
+          const sep = baseText ? (rec.lang === 'en-US' ? ' ' : '，') : '';
+          $('answerInput').value = (baseText ? baseText + sep : '') + finalChunk + interim;
+          updateAnswerStats();
         };
-        rec.onerror = (e) => {
+        rec.onerror = err => {
+          $('micStatus').textContent = `⚠️ 語音偵測中斷（${err.error || '請確認麥克風權限'}），可直接打字修改`;
           stopRecording();
-          $('micStatus').textContent = `語音權限未開啟或環境受限（${e.error}），可直接用鍵盤打字作答！`;
         };
         rec.onend = () => {
-          stopRecording();
+          if (state.isRecording) stopRecording();
+          $('micStatus').textContent = '✅ 錄音完成！可微調逐字稿後按下方送出評分。';
         };
-
         state.recognition = rec;
-        try {
-          rec.start();
-        } catch {
-          stopRecording();
+        try { rec.start(); } catch { toast('無法啟動麥克風，請直接打字作答'); }
+      }
+
+      function stopRebuttalRecording() {
+        if (state.rebuttalRec && state.isRebuttalRec) {
+          try { state.rebuttalRec.stop(); } catch {}
+        }
+        state.isRebuttalRec = false;
+        $('rebuttalMicBtn').textContent = '🎙️ 語音反擊';
+      }
+
+      function toggleRebuttalRecording() {
+        if (state.isRebuttalRec) { stopRebuttalRecording(); return; }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast('此瀏覽器不支援語音輸入，請直接打字！'); $('rebuttalInput').focus(); return; }
+        const curQ = state.questions[state.currentIdx];
+        const rec = new SR();
+        rec.lang = curQ?.lang || 'zh-TW';
+        rec.continuous = true;
+        rec.interimResults = true;
+        const base = $('rebuttalInput').value.trim();
+        let fin = '';
+        rec.onstart = () => {
+          state.isRebuttalRec = true;
+          $('rebuttalMicBtn').textContent = '⏹️ 停止收音';
+        };
+        rec.onresult = e => {
+          let inter = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) fin += t; else inter += t;
+          }
+          $('rebuttalInput').value = (base ? base + ' ' : '') + fin + inter;
+        };
+        rec.onerror = () => stopRebuttalRecording();
+        rec.onend = () => stopRebuttalRecording();
+        state.rebuttalRec = rec;
+        try { rec.start(); } catch { toast('請直接輸入反擊內容'); }
+      }
+
+      function updateAnswerStats() {
+        const q = state.questions[state.currentIdx];
+        const text = $('answerInput').value.trim();
+        const isEn = q?.lang === 'en-US';
+        if (isEn) {
+          const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+          const estSec = Math.round(words / 2.1);
+          $('ansLenStat').textContent = `目前 ${words} words（預估口說約 ${estSec} 秒）`;
+          $('ansTargetHint').textContent = '建議篇幅：40–95 words';
+        } else {
+          const chars = text.length;
+          const estSec = Math.round(chars / 3.6);
+          $('ansLenStat').textContent = `目前 ${chars} 字（預估口說約 ${estSec} 秒）`;
+          $('ansTargetHint').textContent = '建議篇幅：50–150 字';
         }
       }
 
-      /* 顯示當前題目 */
-      function renderQuestion(idx) {
-        stopRecording();
-        const q = state.questions[idx];
-        $('qCounter').textContent = `第 ${idx + 1} / ${state.questions.length} 題`;
-        $('qFocusBadge').textContent = `🎯 本題考察：${q.focus}`;
-        $('qText').textContent = q.q;
-        $('qTip').textContent = `💡 破題小抄：${q.tip}`;
-        $('answerInput').value = '';
-        $('fbWrap').classList.remove('show');
-        $('submitAnsBtn').style.display = 'inline-flex';
-        $('nextQBtn').textContent = idx === state.questions.length - 1 ? '🏆 查看總成績單與戰報卡' : `進入第 ${idx + 2} 題 →`;
-      }
+      $('answerInput').addEventListener('input', () => {
+        if ($('answerInput').value.trim().length > 0) startTimerIfNeeded();
+        updateAnswerStats();
+      });
 
-      /* 開始 3 題模擬面試 */
-      $('startInterviewBtn').addEventListener('click', async () => {
+      /* ==================== 開始實戰與渲染當前題目 ==================== */
+
+      async function startPractice({ specificQKey = null } = {}) {
         showError('');
         const btn = $('startInterviewBtn');
         btn.disabled = true;
-        btn.textContent = '⏳ 考官正在審閱你的背景並出題...';
+        btn.textContent = '⏳ 考官準備題目中…';
+
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        const role = $('roleInput').value.trim() || track.role;
+        const jd = $('jdInput').value.trim();
+        const resume = $('resumeInput').value.trim();
 
         try {
-          const out = await Eng.generateQuestions({
+          const res = await Eng.generateQuestions({
             scenarioId: state.scenarioId,
+            trackId: state.trackId,
+            count: state.qCount,
+            specificQKey,
             persona: state.persona,
-            role: $('roleInput').value.trim(),
-            jd: $('jdInput').value.trim(),
-            resume: $('resumeInput').value.trim()
+            role, jd, resume
           });
-          state.questions = out.questions;
+
+          state.questions = res.questions;
           state.currentIdx = 0;
           state.results = [];
-          renderQuestion(0);
+          state.isSingleDrill = Boolean(specificQKey);
+
+          const notice = $('stageNotice');
+          if (res.fallbackNotice) {
+            notice.textContent = res.fallbackNotice;
+            notice.classList.add('show');
+          } else {
+            notice.classList.remove('show');
+          }
+
           showStage('stageInterview');
-          if (out.fallbackNotice) toast(out.fallbackNotice);
-          else if (out.usedModel) toast(`✅ 已連線 ${out.usedModel} 出題完成！`);
+          renderCurrentQuestion();
+          if (res.live) toast(`✨ 已用 ${res.usedModel} 客製出題！`);
+          else if (specificQKey) toast('🎯 進入指定單題特訓模式！');
         } catch (err) {
-          showError(`出題失敗：${err.message}（若 Key 有誤，請在右上角切回免 Key 模式測試）`);
+          showError(`出題失敗：${err.message || err}（可點右上角「免費 AI」切回免 Key 66 題模式）`);
         } finally {
           btn.disabled = false;
-          btn.textContent = '🎙️ 開始 3 題模擬面試（免註冊）';
+          updateStartButtonText();
         }
+      }
+
+      function renderCurrentQuestion() {
+        const q = state.questions[state.currentIdx];
+        const total = state.questions.length;
+        const isEn = q.lang === 'en-US';
+
+        stopRecording();
+        stopRebuttalRecording();
+        resetTimer();
+
+        $('qCounter').textContent = state.isSingleDrill ? '🎯 單題特訓' : `第 ${state.currentIdx + 1} / ${total} 題`;
+        $('qDiffTag').textContent = q.tag || '🔥 必考';
+        $('qLangTag').textContent = isEn ? '🇺🇸 英文辨識' : '🇹🇼 中文辨識';
+        $('qLangTag').className = `mini-tag ${isEn ? 'en' : ''}`;
+        $('qFocusBadge').textContent = `🎯 考察核心：${q.focus}`;
+        $('qText').textContent = q.q;
+        $('qTip').textContent = `💡 破題小抄：${q.tip}`;
+        $('answerInput').value = '';
+        $('answerInput').placeholder = isEn
+          ? 'Tap the mic to answer in English, or type your response here...'
+          : '按下上方麥克風直接開口回答，或在這裡打字...';
+        $('micBtn').textContent = `🎙️ 按一下開始${isEn ? '🇺🇸 英文語音回答' : '🇹🇼 中文語音回答'}`;
+        $('micStatus').textContent = isEn
+          ? '已自動切為英文語音辨識（en-US）；在外面不方便講話也可直接打字或點試填踩雷範例'
+          : '支援手機即時中文轉文字；在外面不方便開口可直接打字或點下方試填踩雷回答';
+        updateAnswerStats();
+
+        $('fbWrap').classList.remove('show');
+        $('submitAnsBtn').style.display = 'inline-flex';
+        $('rebuttalPanel').classList.remove('open');
+        $('rebuttalInput').value = '';
+        $('rebuttalResult').classList.remove('show');
+      }
+
+      $('startInterviewBtn').addEventListener('click', () => startPractice());
+      $('speakQBtn').addEventListener('click', () => {
+        const q = state.questions[state.currentIdx];
+        if (q) speakText(q.q, q.lang);
+      });
+      $('backSetupBtn').addEventListener('click', () => {
+        renderTracks();
+        refreshHeaderAndStats();
+        showStage('stageSetup');
+      });
+      $('micBtn').addEventListener('click', toggleRecording);
+      $('rebuttalMicBtn').addEventListener('click', toggleRebuttalRecording);
+
+      $('fillBadBtn').addEventListener('click', () => {
+        const q = state.questions[state.currentIdx];
+        $('answerInput').value = q?.sampleBad || '我覺得我還滿好相處的，希望能給我一個機會進去多學習！';
+        updateAnswerStats();
+        toast('已填入這題真實高頻踩雷回答，按下方看考官怎麼抓雷！');
       });
 
-      /* 送出單題評分 */
+      /* ==================== 單題評分與小抄收藏 ==================== */
+
+      function updateSaveNbBtn(qKey) {
+        const saved = Eng.isInNotebook(qKey);
+        const btn = $('saveNbBtn');
+        btn.classList.toggle('saved', saved);
+        btn.textContent = saved ? '★ 已存小抄本' : '⭐ 存進小抄本';
+      }
+
+      function renderActiveRewrite() {
+        const cur = state.results[state.currentIdx];
+        if (!cur) return;
+        $('fbRewrite').textContent = state.rewriteTab === 'pro'
+          ? (cur.rewritePro || cur.rewriteShort)
+          : (cur.rewriteShort || cur.rewritePro);
+        document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.rw === state.rewriteTab));
+      }
+
+      document.querySelectorAll('.rtab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rewriteTab = btn.dataset.rw;
+          renderActiveRewrite();
+        });
+      });
+
       $('submitAnsBtn').addEventListener('click', async () => {
-        showError('');
         stopRecording();
+        stopTimer();
+        showError('');
         const ans = $('answerInput').value.trim();
-        if (!ans) {
-          showError('請先按下麥克風開口回答，或打字（也可點上方「試填常踩雷回答」直接看 AI 抓雷效果）！');
+        if (ans.length < 4) {
+          toast('請先開口說或輸入一點回答，或點上方「試填這題常見踩雷回答」測試！');
           return;
         }
+
         const btn = $('submitAnsBtn');
         btn.disabled = true;
-        btn.textContent = '⏳ 考官正在抓你的語病與打分...';
+        btn.textContent = '⏳ 考官正在逐句抓雷並撰寫 90 分改寫稿…';
+
+        const q = state.questions[state.currentIdx];
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        const role = $('roleInput').value.trim() || track.role;
 
         try {
-          const qObj = state.questions[state.currentIdx];
-          const evalRes = await Eng.evaluateAnswer({
-            scenarioId: state.scenarioId,
-            persona: state.persona,
-            questionObj: qObj,
+          const res = await Eng.evaluateAnswer({
+            questionObj: q,
             answer: ans,
-            role: $('roleInput').value.trim(),
+            persona: state.persona,
+            role,
             jd: $('jdInput').value.trim(),
             resume: $('resumeInput').value.trim()
           });
 
-          state.results[state.currentIdx] = { qObj, answer: ans, evalRes };
+          state.results[state.currentIdx] = { ...res, questionObj: q, userAnswer: ans };
+          state.rewriteTab = 'short';
 
-          const numEl = $('fbScoreNum');
-          numEl.textContent = evalRes.total;
-          numEl.className = 'score-num ' + (evalRes.total >= 80 ? 'high' : evalRes.total >= 65 ? 'mid' : 'low');
-          $('fbVerdict').textContent = evalRes.oneLineVerdict;
-          $('fbEngineTag').textContent = evalRes.live
-            ? `由 ${evalRes.usedModel || 'AI'} 即時深度診斷`
-            : (evalRes.fallbackNotice || '免 Key 智慧抓雷引擎診斷（右上角填免費 AIza... 或 gsk_... 可解鎖即時深度評分）');
-
-          const mDefs = [
-            ['結構邏輯', evalRes.scores.structure],
-            ['數據說服力', evalRes.scores.persuasion],
-            ['職位契合度', evalRes.scores.relevance],
-            ['表達流暢度', evalRes.scores.delivery]
-          ];
-          $('fbMetrics').innerHTML = mDefs.map(([label, val]) => `
-            <div class="metric-item">
-              <div class="metric-top"><span>${label}</span><span>${val} 分</span></div>
-              <div class="bar-bg"><div class="bar-fg" style="width:${val}%; background:${val >= 75 ? '#059669' : val >= 60 ? '#d97706' : '#e11d48'};"></div></div>
-            </div>
-          `).join('');
-
-          $('fbOS').textContent = evalRes.innerOS;
-          if (evalRes.redFlags && evalRes.redFlags.length) {
-            $('fbFlagsBox').style.display = 'block';
-            $('fbFlagsList').innerHTML = evalRes.redFlags.map(f => `<li>${f.replace(/</g, '&lt;')}</li>`).join('');
+          const fbNotice = $('fbNotice');
+          if (res.fallbackNotice) {
+            fbNotice.textContent = res.fallbackNotice;
+            fbNotice.classList.add('show');
           } else {
-            $('fbFlagsBox').style.display = 'none';
+            fbNotice.classList.remove('show');
           }
 
-          if (evalRes.surgeries && evalRes.surgeries.length) {
+          const scoreEl = $('fbScoreNum');
+          scoreEl.textContent = String(res.total);
+          scoreEl.className = 'score-num ' + (res.total >= 80 ? 'high' : res.total >= 65 ? 'mid' : 'low');
+          $('fbVerdict').textContent = res.oneLineVerdict;
+          $('fbEngineTag').textContent = res.live
+            ? `✨ ${res.usedModel || '免費 AI'} 即時逐句評分`
+            : '⚡ 66 題智慧抓雷引擎評分（可接免費 AI 升級客製評分）';
+
+          updateSaveNbBtn(q.qKey);
+          refreshHeaderAndStats();
+
+          const metricLabels = [
+            { k: 'structure', name: '結構邏輯' },
+            { k: 'persuasion', name: '數據與證據力' },
+            { k: 'relevance', name: '考點契合度' },
+            { k: 'delivery', name: '表達流暢度' }
+          ];
+          $('fbMetrics').innerHTML = metricLabels.map(m => {
+            const val = res.scores[m.k] || 60;
+            const color = val >= 78 ? '#059669' : val >= 62 ? '#d97706' : '#e11d48';
+            return `
+              <div class="metric-item">
+                <div class="metric-top"><span>${m.name}</span><span style="color:${color}">${val} 分</span></div>
+                <div class="bar-bg"><div class="bar-fg" style="width:${val}%; background:${color};"></div></div>
+              </div>
+            `;
+          }).join('');
+
+          $('fbOS').textContent = res.innerOS;
+          $('fbFlagsList').innerHTML = (res.redFlags.length ? res.redFlags : ['沒有明顯大踩雷，可照下方改寫稿把亮點講得更有記憶點！'])
+            .map(f => `<li>${esc(f)}</li>`).join('');
+
+          if (res.surgeries && res.surgeries.length) {
             $('fbSurgeryBox').style.display = 'block';
-            $('fbSurgeryList').innerHTML = evalRes.surgeries.map(s => `
+            $('fbSurgeryList').innerHTML = res.surgeries.map(s => `
               <div class="surgery-item">
-                <div class="surgery-bad">❌ 原句／問題：${String(s.bad).replace(/</g, '&lt;')}</div>
-                <div class="surgery-good">✅ 改這樣講：${String(s.better).replace(/</g, '&lt;')}</div>
+                <div class="surgery-bad">❌ 問題點：${esc(s.bad)}</div>
+                <div class="surgery-good">✅ 改這樣講：${esc(s.better)}</div>
               </div>
             `).join('');
           } else {
             $('fbSurgeryBox').style.display = 'none';
           }
 
-          state.rewriteTab = 'short';
-          document.querySelectorAll('[data-rw]').forEach(b => b.classList.toggle('active', b.dataset.rw === 'short'));
-          $('fbRewrite').textContent = evalRes.rewriteShort || evalRes.rewritePro || '';
+          renderActiveRewrite();
 
-          if (evalRes.followUp) {
+          if (res.followUp) {
             $('fbFollowUpBox').style.display = 'block';
-            $('fbFollowUp').textContent = evalRes.followUp;
+            $('fbFollowUp').textContent = res.followUp;
+            $('rebuttalPanel').classList.remove('open');
+            $('rebuttalResult').classList.remove('show');
+            $('rebuttalInput').value = '';
           } else {
             $('fbFollowUpBox').style.display = 'none';
           }
 
+          const isLast = state.currentIdx >= state.questions.length - 1;
+          $('nextQBtn').textContent = isLast
+            ? (state.isSingleDrill ? '🏆 產生本次戰報卡' : '🏆 查看總成績單與戰報卡')
+            : `進下一題（${state.currentIdx + 2}/${state.questions.length}）→`;
+
           $('fbWrap').classList.add('show');
-          $('submitAnsBtn').style.display = 'none';
+          btn.style.display = 'none';
           $('fbWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
-          showError(`評分連線失敗：${err.message}`);
+          showError(`評分失敗：${err.message || err}`);
         } finally {
           btn.disabled = false;
-          btn.textContent = '⚡ 送出這題，看面試官真實 OS 與評分';
+          btn.textContent = '⚡ 送出這題，看考官真實 OS 與評分';
         }
       });
 
-      /* 顯示最終戰報卡 */
-      function showFinalSummary() {
-        const valid = state.results.filter(Boolean);
-        const avg = (fn) => Math.round(valid.reduce((s, r) => s + fn(r.evalRes), 0) / Math.max(1, valid.length));
-        const avgScore = avg(e => e.total);
-        const avgMetrics = {
-          structure: avg(e => e.scores.structure),
-          persuasion: avg(e => e.scores.persuasion),
-          relevance: avg(e => e.scores.relevance),
-          delivery: avg(e => e.scores.delivery)
-        };
-        const weakest = [
-          ['結構邏輯', avgMetrics.structure],
-          ['數據說服力', avgMetrics.persuasion],
-          ['職位契合度', avgMetrics.relevance],
-          ['表達流暢度', avgMetrics.delivery]
-        ].sort((a, b) => a[1] - b[1])[0][0];
-
-        const worstItem = valid.slice().sort((a, b) => a.evalRes.total - b.evalRes.total)[0];
-        const cardUrl = Eng.renderReportCardDataUrl({
-          scenarioName: Eng.SCENARIOS[state.scenarioId].shortName,
-          role: $('roleInput').value.trim() || Eng.SCENARIOS[state.scenarioId].shortName,
-          avgScore,
-          avgMetrics,
-          topQuote: worstItem ? worstItem.evalRes.innerOS : '持續針對職缺補強量化戰績，錄取機率立刻翻倍！',
-          weakestLabel: weakest
+      $('saveNbBtn').addEventListener('click', () => {
+        const cur = state.results[state.currentIdx];
+        if (!cur) return;
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        const r = Eng.toggleNotebookItem({
+          qKey: cur.questionObj.qKey,
+          trackLabel: track ? track.label.replace(/\s*\(\d+題\)/, '') : '面試練習',
+          focus: cur.questionObj.focus,
+          q: cur.questionObj.q,
+          rewriteShort: cur.rewriteShort,
+          rewritePro: cur.rewritePro,
+          followUp: cur.followUp
         });
-
-        $('reportCardImg').src = cardUrl;
-        showStage('stageSummary');
-      }
-
-      /* 綁定按鈕 */
-      $('micBtn').addEventListener('click', toggleRecording);
-      $('speakQBtn').addEventListener('click', speakCurrentQuestion);
-      $('backSetupBtn').addEventListener('click', () => { stopRecording(); showStage('stageSetup'); });
-      $('fillBadBtn').addEventListener('click', () => {
-        const curQ = state.questions[state.currentIdx];
-        $('answerInput').value = (curQ && curQ.sampleBad) || Eng.SCENARIOS[state.scenarioId].defaultQuestions[0].sampleBad;
-        toast(`已填入第 ${state.currentIdx + 1} 題專屬踩雷回答，送出看考官怎麼動手術！`);
+        updateSaveNbBtn(cur.questionObj.qKey);
+        refreshHeaderAndStats();
+        toast(r.saved ? '⭐ 已存入考前防雷小抄本！' : '已從小抄本移除');
       });
-      document.querySelectorAll('[data-rw]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.rewriteTab = btn.dataset.rw;
-          document.querySelectorAll('[data-rw]').forEach(b => b.classList.toggle('active', b.dataset.rw === state.rewriteTab));
-          const cur = state.results[state.currentIdx];
-          if (cur && cur.evalRes) {
-            $('fbRewrite').textContent = state.rewriteTab === 'pro' ? cur.evalRes.rewritePro : cur.evalRes.rewriteShort;
-          }
-        });
-      });
+
       $('copyRewriteBtn').addEventListener('click', () => copyText($('fbRewrite').textContent));
+      $('speakRewriteBtn').addEventListener('click', () => {
+        const q = state.questions[state.currentIdx];
+        speakText($('fbRewrite').textContent, q?.lang || 'zh-TW');
+      });
+
+      /* ==================== 第二輪追問反擊 ==================== */
+
+      $('openRebuttalBtn').addEventListener('click', () => {
+        const panel = $('rebuttalPanel');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) $('rebuttalInput').focus();
+      });
+
+      $('submitRebuttalBtn').addEventListener('click', async () => {
+        stopRebuttalRecording();
+        const rebuttal = $('rebuttalInput').value.trim();
+        if (rebuttal.length < 5) {
+          toast('請先輸入或說出至少 1 句你的反擊回答！');
+          return;
+        }
+        const cur = state.results[state.currentIdx];
+        const btn = $('submitRebuttalBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ 考官評估你的臨場反應…';
+        try {
+          const r = await Eng.evaluateFollowUpRebuttal({
+            followUpQuestion: cur.followUp,
+            rebuttal,
+            lang: cur.questionObj.lang
+          });
+          const box = $('rebuttalResult');
+          box.innerHTML = `
+            <div style="font-weight:900; color:${r.passed ? '#6ee7b7' : '#fda4af'}; margin-bottom:5px;">
+              ${r.passed ? '✅ 成功頂住壓力追問！' : '⚠️ 差一點被問晃了！'}（臨場反擊 ${r.score} 分）
+            </div>
+            <div style="margin-bottom:8px; color:#f1f5f9;">${esc(r.comment)}</div>
+            <div style="background:rgba(16,185,129,0.14); border:1px solid rgba(110,231,183,0.3); border-radius:9px; padding:8px 10px; color:#d1fae5; font-size:12.5px;">
+              <strong style="color:#6ee7b7; display:block; margin-bottom:2px;">🛡️ 兩句話完美防身反擊範本：</strong>
+              ${esc(r.improved)}
+            </div>
+          `;
+          box.classList.add('show');
+        } catch (err) {
+          toast(`反擊評分失敗：${err.message || err}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '⚡ 送出反擊，看有沒有頂住壓力！';
+        }
+      });
+
       $('retryQBtn').addEventListener('click', () => {
         $('fbWrap').classList.remove('show');
         $('submitAnsBtn').style.display = 'inline-flex';
+        resetTimer();
         $('answerInput').focus();
+        window.scrollTo({ top: 140, behavior: 'smooth' });
       });
+
       $('nextQBtn').addEventListener('click', () => {
         if (state.currentIdx < state.questions.length - 1) {
           state.currentIdx += 1;
-          renderQuestion(state.currentIdx);
+          renderCurrentQuestion();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          showFinalSummary();
+          buildSummaryStage();
         }
       });
 
-      $('downloadReportBtn').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = $('reportCardImg').src;
-        a.download = 'interview-report-card.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        toast('✅ 已下載面試防雷戰報卡！');
+      /* ==================== STAGE 3: 總結戰報卡與歷史軌跡 ==================== */
+
+      function buildSummaryStage() {
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        const trackLabel = track ? track.label.replace(/\s*\(\d+題\)/, '') : '實戰模擬';
+        const role = $('roleInput').value.trim() || (track ? track.role : trackLabel);
+        const valid = state.results.filter(Boolean);
+        const n = valid.length || 1;
+
+        const avg = key => Math.round(valid.reduce((acc, r) => acc + (r.scores[key] || 65), 0) / n);
+        const avgMetrics = {
+          structure: avg('structure'),
+          persuasion: avg('persuasion'),
+          relevance: avg('relevance'),
+          delivery: avg('delivery')
+        };
+        const avgScore = Math.round(valid.reduce((acc, r) => acc + r.total, 0) / n);
+
+        const labelMap = { structure: '結構邏輯', persuasion: '數據與證據力', relevance: '考點契合度', delivery: '表達流暢度' };
+        const weakestKey = Object.keys(avgMetrics).sort((a, b) => avgMetrics[a] - avgMetrics[b])[0];
+        const sortedByScore = valid.slice().sort((a, b) => a.total - b.total);
+        const topQuote = sortedByScore[0]?.innerOS || '表現穩健，繼續針對弱點把量化成果說更具體就無敵了！';
+
+        const history = Eng.recordHistory({
+          trackLabel,
+          qCount: valid.length,
+          avgScore
+        });
+        refreshHeaderAndStats();
+
+        $('sumKicker').textContent = state.isSingleDrill
+          ? '🎯 單題特訓完成！'
+          : `🎉 ${valid.length} 題「${trackLabel}」實戰模擬完成！`;
+
+        const recent = history.slice(0, 4).reverse();
+        $('sumHistStrip').innerHTML = recent.map((h, i) => `
+          <span class="hist-chip" style="${i === recent.length - 1 ? 'background:var(--emerald-soft); border-color:var(--emerald-border); color:#047857;' : ''}">
+            ${esc(h.date)} ${esc(h.trackLabel.slice(0, 6))} ${h.avgScore}分
+          </span>
+        `).join('');
+
+        const dataUrl = Eng.renderReportCardDataUrl({
+          trackLabel,
+          role,
+          qCount: valid.length,
+          avgScore,
+          avgMetrics,
+          topQuote,
+          weakestLabel: labelMap[weakestKey]
+        });
+        $('reportCardImg').src = dataUrl;
+        $('downloadReportBtn').onclick = () => {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `mock-interview-report-${avgScore}.png`;
+          a.click();
+          toast('⬇️ 戰報卡 PNG 已開始下載！');
+        };
+
+        $('copyAllScriptsBtn').onclick = () => {
+          const allText = valid.map((r, i) =>
+            `【第 ${i + 1} 題｜${r.questionObj.focus}｜${r.total} 分】\n題目：${r.questionObj.q}\n\n🎯 30秒口語版：\n${r.rewriteShort}\n\n🏆 進階高分版：\n${r.rewritePro}\n\n🔥 預演壓力追問：\n${r.followUp}`
+          ).join('\n\n====================\n\n');
+          copyText(allText);
+        };
+
+        showStage('stageSummary');
+      }
+
+      $('anotherRoundBtn').addEventListener('click', () => startPractice());
+      $('restartBtn').addEventListener('click', () => {
+        renderTracks();
+        refreshHeaderAndStats();
+        showStage('stageSetup');
       });
 
-      $('copyAllScriptsBtn').addEventListener('click', () => {
-        const text = state.results.filter(Boolean).map((r, i) =>
-          `【第 ${i + 1} 題】${r.qObj.q}\n\n🎯 30 秒自然口語版：\n${r.evalRes.rewriteShort}\n\n🏆 進階高薪／高分版：\n${r.evalRes.rewritePro}\n\n🔥 預防追問：${r.evalRes.followUp}`
-        ).join('\n\n====================\n\n');
-        copyText(text);
+      /* ==================== 考前小抄本 & 歷史紀錄 Modal ==================== */
+
+      function renderNotebookModal() {
+        const notes = Eng.getNotebook();
+        if (!notes.length) {
+          $('nbTabNotes').innerHTML = `<div style="text-align:center; padding:24px 10px; color:var(--muted); font-size:13px;">尚未收藏任何題目！<br />做完題目後點右上角「⭐ 存進小抄本」，考前 5 分鐘就能快速翻背。</div>`;
+        } else {
+          $('nbTabNotes').innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:12px; color:var(--muted);">共收藏 ${notes.length} 題高頻防雷稿</span>
+              <button type="button" id="copyAllNbBtn" class="btn btn-xs btn-dark">📋 複製全部小抄</button>
+            </div>
+            ${notes.map((n, idx) => `
+              <div class="nb-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="mini-tag">${esc(n.trackLabel)}・${esc(n.focus)}</span>
+                  <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn btn-xs" data-nbcopy="${idx}">📋 複製</button>
+                    <button type="button" class="btn btn-xs" data-nbdel="${n.qKey}" style="color:var(--coral);">刪除</button>
+                  </div>
+                </div>
+                <div class="nb-q">${esc(n.q)}</div>
+                <div class="nb-script"><strong>🎯 30秒口語：</strong>${esc(n.rewriteShort)}</div>
+                ${n.followUp ? `<div class="nb-fu"><strong>🔥 防備追問：</strong>${esc(n.followUp)}</div>` : ''}
+              </div>
+            `).join('')}
+          `;
+          $('copyAllNbBtn').addEventListener('click', () => {
+            const full = notes.map((n, i) => `【${i + 1}. ${n.trackLabel}｜${n.focus}】\nQ: ${n.q}\nA(30s): ${n.rewriteShort}\n追問防身: ${n.followUp || ''}`).join('\n\n---\n\n');
+            copyText(full);
+          });
+          $('nbTabNotes').querySelectorAll('[data-nbcopy]').forEach(b => {
+            b.addEventListener('click', () => copyText(notes[Number(b.dataset.nbcopy)].rewriteShort));
+          });
+          $('nbTabNotes').querySelectorAll('[data-nbdel]').forEach(b => {
+            b.addEventListener('click', () => {
+              Eng.toggleNotebookItem({ qKey: b.dataset.nbdel });
+              refreshHeaderAndStats();
+              renderNotebookModal();
+            });
+          });
+        }
+
+        const hist = Eng.getHistory();
+        if (!hist.length) {
+          $('nbTabHistory').innerHTML = `<div style="text-align:center; padding:24px 10px; color:var(--muted); font-size:13px;">完成第一輪實戰後，這裡會自動紀錄你的進步分數曲線！</div>`;
+        } else {
+          $('nbTabHistory').innerHTML = hist.map(h => {
+            const c = h.avgScore >= 80 ? 'var(--emerald)' : h.avgScore >= 65 ? 'var(--amber)' : 'var(--coral)';
+            return `
+              <div class="nb-card" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:13.5px; font-weight:900;">${esc(h.trackLabel)}</div>
+                  <div style="font-size:11.5px; color:var(--muted);">${esc(h.date)}・完成 ${h.qCount} 題</div>
+                </div>
+                <div style="font-size:22px; font-weight:900; color:${c};">${h.avgScore} <span style="font-size:11px; color:var(--muted);">分</span></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      document.querySelectorAll('[data-nbtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.nbtab;
+          document.querySelectorAll('[data-nbtab]').forEach(b => b.classList.toggle('active', b.dataset.nbtab === tab));
+          $('nbTabNotes').style.display = tab === 'notes' ? 'block' : 'none';
+          $('nbTabHistory').style.display = tab === 'history' ? 'block' : 'none';
+        });
       });
 
-      $('restartBtn').addEventListener('click', () => showStage('stageSetup'));
+      $('openNotebookBtn').addEventListener('click', () => {
+        renderNotebookModal();
+        $('notebookModal').classList.add('open');
+      });
+      $('closeNbBtn').addEventListener('click', () => $('notebookModal').classList.remove('open'));
+      $('notebookModal').addEventListener('click', e => { if (e.target === $('notebookModal')) $('notebookModal').classList.remove('open'); });
 
-      /* Modal */
+      /* ==================== 免費 AI API Modal ==================== */
+
       $('openApiBtn').addEventListener('click', () => {
         const cfg = Eng.getApiConfig();
         $('apiKeyInput').value = cfg.apiKey;
@@ -1058,25 +1891,24 @@
         $('apiModal').classList.add('open');
       });
       $('closeApiBtn').addEventListener('click', () => $('apiModal').classList.remove('open'));
-      $('apiModal').addEventListener('click', (e) => { if (e.target === $('apiModal')) $('apiModal').classList.remove('open'); });
-      $('saveApiBtn').addEventListener('click', () => {
-        Eng.saveApiConfig({ apiKey: $('apiKeyInput').value, proxyUrl: $('proxyInput').value });
-        refreshModePill();
-        $('apiModal').classList.remove('open');
-        toast(Eng.isLiveConfigured() ? '✅ 已連接免費 Gemini AI 考官！' : '已切換為免 Key 智慧抓雷模式');
-      });
+      $('apiModal').addEventListener('click', e => { if (e.target === $('apiModal')) $('apiModal').classList.remove('open'); });
       $('clearApiBtn').addEventListener('click', () => {
         Eng.saveApiConfig({ apiKey: '', proxyUrl: '' });
-        $('apiKeyInput').value = '';
-        $('proxyInput').value = '';
-        refreshModePill();
+        refreshHeaderAndStats();
         $('apiModal').classList.remove('open');
-        toast('已切回免 Key 模式');
+        toast('已切回免 Key 66 題智慧引擎');
+      });
+      $('saveApiBtn').addEventListener('click', () => {
+        Eng.saveApiConfig({ apiKey: $('apiKeyInput').value, proxyUrl: $('proxyInput').value });
+        refreshHeaderAndStats();
+        $('apiModal').classList.remove('open');
+        toast(Eng.isLiveConfigured() ? '✅ 免費 AI 已連線！尖峰塞車時也會自動備援不斷線' : '已切回免 Key 66 題智慧引擎');
       });
 
-      refreshModePill();
+      /* ==================== 初始化 ==================== */
+      refreshHeaderAndStats();
       renderScenarios();
-      renderPresets();
+      renderTracks();
     })();
   </script>
 </body>
