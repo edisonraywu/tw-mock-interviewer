@@ -315,8 +315,8 @@ ${langRule}
   /* ======================== 2. 逐題獨立的「修辭手術＋雙版本改寫＋主管追問」引擎 ======================== */
 
   function extractUserMetricSnippet(text, resume) {
-    const src = (text + ' ' + (resume || '')).trim();
-    const m = src.match(/[^，,。.\n]{0,18}\d+\s*(?:%|％|倍|萬|千|小時|天|週|個月|年|人|筆|件|位|秒)[^，,。.\n]{0,14}/);
+    const src = (text || '') + '\n' + (resume || '');
+    const m = src.match(/[^，,。.\n！!？?]{0,16}\d+\s*(?:%|％|倍|萬|千|小時|天|週|個月|年|人|筆|件|位|秒)[^，,。.\n！!？?]{0,14}/);
     return m ? m[0].trim() : '';
   }
 
