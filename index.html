@@ -348,10 +348,51 @@
       border: 1px solid var(--emerald-border);
       border-radius: 14px;
       padding: 14px 15px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
-    .rewrite-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .rewrite-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .rewrite-tabs { display: inline-flex; gap: 6px; margin-bottom: 10px; }
+    .rtab {
+      border: 1px solid var(--emerald-border);
+      background: #ffffff;
+      color: #047857;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .rtab.active { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
     .rewrite-body { font-size: 14px; color: #064e3b; white-space: pre-wrap; line-height: 1.65; }
+
+    .surgery-box {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .surgery-item {
+      border-left: 3px solid var(--coral);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .surgery-bad { color: #be123c; font-weight: 800; margin-bottom: 4px; }
+    .surgery-good { color: #047857; font-weight: 700; }
+
+    .followup-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .followup-box strong { display: block; color: #6ee7b7; margin-bottom: 4px; font-size: 12px; }
 
     /* Final Summary */
     .report-img-wrap {
@@ -522,12 +563,26 @@
             <ul id="fbFlagsList"></ul>
           </div>
 
+          <div id="fbSurgeryBox" class="surgery-box" style="display:none;">
+            <strong style="font-size:13px; color:var(--navy);">🩹 語句微整形手術（直接改你剛剛講的話）</strong>
+            <div id="fbSurgeryList"></div>
+          </div>
+
           <div class="rewrite-box">
             <div class="rewrite-head">
               <strong style="color:#047857; font-size:14px;">✨ 90 分可直接背的高情商改寫稿</strong>
-              <button type="button" id="copyRewriteBtn" class="btn btn-sm">📋 複製逐字稿</button>
+              <button type="button" id="copyRewriteBtn" class="btn btn-sm">📋 複製這版</button>
+            </div>
+            <div class="rewrite-tabs">
+              <button type="button" class="rtab active" data-rw="short">🎯 30 秒自然口語版</button>
+              <button type="button" class="rtab" data-rw="pro">🏆 進階高薪／高分架構版</button>
             </div>
             <div id="fbRewrite" class="rewrite-body"></div>
+          </div>
+
+          <div id="fbFollowUpBox" class="followup-box" style="display:none;">
+            <strong>🔥 主管聽完後，80% 會緊咬你的下一句壓力追問（先想好防身答案！）</strong>
+            <span id="fbFollowUp"></span>
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -604,6 +659,7 @@
         questions: [],
         currentIdx: 0,
         results: [],
+        rewriteTab: 'short',
         recognition: null,
         isRecording: false
       };
@@ -868,7 +924,30 @@
           } else {
             $('fbFlagsBox').style.display = 'none';
           }
-          $('fbRewrite').textContent = evalRes.rewrite;
+
+          if (evalRes.surgeries && evalRes.surgeries.length) {
+            $('fbSurgeryBox').style.display = 'block';
+            $('fbSurgeryList').innerHTML = evalRes.surgeries.map(s => `
+              <div class="surgery-item">
+                <div class="surgery-bad">❌ 原句／問題：${String(s.bad).replace(/</g, '&lt;')}</div>
+                <div class="surgery-good">✅ 改這樣講：${String(s.better).replace(/</g, '&lt;')}</div>
+              </div>
+            `).join('');
+          } else {
+            $('fbSurgeryBox').style.display = 'none';
+          }
+
+          state.rewriteTab = 'short';
+          document.querySelectorAll('[data-rw]').forEach(b => b.classList.toggle('active', b.dataset.rw === 'short'));
+          $('fbRewrite').textContent = evalRes.rewriteShort || evalRes.rewritePro || '';
+
+          if (evalRes.followUp) {
+            $('fbFollowUpBox').style.display = 'block';
+            $('fbFollowUp').textContent = evalRes.followUp;
+          } else {
+            $('fbFollowUpBox').style.display = 'none';
+          }
+
           $('fbWrap').classList.add('show');
           $('submitAnsBtn').style.display = 'none';
           $('fbWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -917,8 +996,19 @@
       $('speakQBtn').addEventListener('click', speakCurrentQuestion);
       $('backSetupBtn').addEventListener('click', () => { stopRecording(); showStage('stageSetup'); });
       $('fillBadBtn').addEventListener('click', () => {
-        $('answerInput').value = Eng.SCENARIOS[state.scenarioId].sampleBadAnswer;
-        toast('已填入常見踩雷回答，按下方看考官怎麼抓雷！');
+        const curQ = state.questions[state.currentIdx];
+        $('answerInput').value = (curQ && curQ.sampleBad) || Eng.SCENARIOS[state.scenarioId].defaultQuestions[0].sampleBad;
+        toast(`已填入第 ${state.currentIdx + 1} 題專屬踩雷回答，送出看考官怎麼動手術！`);
+      });
+      document.querySelectorAll('[data-rw]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rewriteTab = btn.dataset.rw;
+          document.querySelectorAll('[data-rw]').forEach(b => b.classList.toggle('active', b.dataset.rw === state.rewriteTab));
+          const cur = state.results[state.currentIdx];
+          if (cur && cur.evalRes) {
+            $('fbRewrite').textContent = state.rewriteTab === 'pro' ? cur.evalRes.rewritePro : cur.evalRes.rewriteShort;
+          }
+        });
       });
       $('copyRewriteBtn').addEventListener('click', () => copyText($('fbRewrite').textContent));
       $('retryQBtn').addEventListener('click', () => {
@@ -948,7 +1038,7 @@
 
       $('copyAllScriptsBtn').addEventListener('click', () => {
         const text = state.results.filter(Boolean).map((r, i) =>
-          `【第 ${i + 1} 題】${r.qObj.q}\n\n【90 分高情商改寫稿】\n${r.evalRes.rewrite}`
+          `【第 ${i + 1} 題】${r.qObj.q}\n\n🎯 30 秒自然口語版：\n${r.evalRes.rewriteShort}\n\n🏆 進階高薪／高分版：\n${r.evalRes.rewritePro}\n\n🔥 預防追問：${r.evalRes.followUp}`
         ).join('\n\n====================\n\n');
         copyText(text);
       });

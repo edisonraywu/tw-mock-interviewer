@@ -1,10 +1,12 @@
 /**
- * 面試防雷考官｜核心出題、評分與戰報卡引擎 (engine.js)
+ * 面試防雷考官｜核心出題、逐題精準診斷與修辭手術引擎 (engine.js v2)
  * ============================================================
- * - 所有題目為原創設計或依使用者貼上的職缺／履歷即時生成，0 著作權爭議
- * - 內建「免 Key 智慧抓雷診斷引擎」，開啟網頁零設定就能實測完整 3 題與面試官 OS
- * - 支援免費 Gemini 文字模型（免綁信用卡！含自動偵測最新可用 Flash 模型防 404）
- * - 也支援 Stage 2 安全 Cloudflare Worker 代理網址（公開商業化時藏 Key 用）
+ * v2 頂尖升級：
+ * 1. 徹底消除重複罐頭稿：3 場景 × 3 題（共 9 題）各自獨立的評分維度、專屬踩雷範例、專屬高分結構
+ * 2. 「紅綠語句手術對照」：直接抓取使用者回答裡的原句／踩雷詞，顯示 ❌ 原句 → ✅ 改這樣講
+ * 3. 雙版本 90 分逐字稿：🎯 30 秒自然口語版（像真人說話）＋ 🏆 進階高薪／高分架構版
+ * 4. 臨場「主管 80% 會緊咬你的下一句追問」壓力預警
+ * 5. 免費 Gemini 文字模型自動偵測（免綁卡），直接對使用者逐字做深度客製診斷
  */
 
 (function (global) {
@@ -21,20 +23,20 @@
       shortName: '104 轉職面試',
       lang: 'zh-TW',
       badge: '支援貼職缺 JD',
-      desc: '科技業、PM、行銷、工程師、業務都適用；專抓履歷漏洞與薪資離職地雷',
-      jdPlaceholder: '（選填）把 104 職缺說明貼過來，例如：負責產品規劃、跨部門溝通、數據分析、改善轉換率...',
-      resumePlaceholder: '（選填）簡單寫 2～3 句你的經歷，例如：做過 2 年電商企劃，曾帶專案讓業績成長 20%...',
+      desc: '科技業、PM、行銷、工程師、業務適用；專抓履歷漏洞、離職地雷與談薪失誤',
+      jdPlaceholder: '（選填）貼上 104 職缺說明，例如：負責產品規劃、跨部門溝通、改善轉換率...',
+      resumePlaceholder: '（選填）寫 2～3 句你的真實經歷與數字，例如：2 年電商企劃，曾讓轉換率提升 18%...',
       presets: [
         {
           label: '🚀 科技業 PM',
           role: '產品經理 PM',
           jd: '負責 SaaS 產品規劃與需求拆解、跨工程與設計團隊協作、追蹤留存率與轉換率數據，需具備邏輯思維與壓力處理能力。',
-          resume: '目前擔任 2 年電商專案企劃，熟悉用戶訪談與數據追蹤，曾主導改版讓結帳轉換率提升 18%。'
+          resume: '2 年電商專案企劃，熟悉用戶訪談與數據追蹤，曾主導結帳流程改版讓轉換率提升 18%。'
         },
         {
           label: '💻 軟體工程師',
           role: '全端／前端工程師',
-          jd: '負責 Web 系統開發與效能優化、API 串接、Code Review、與 PM 討論規格落地，重視可維護性與除錯能力。',
+          jd: '負責 Web 系統開發與效能優化、API 串接、Code Review、與 PM 討論規格落地。',
           resume: '3 年前端開發經驗，熟悉 React/TypeScript，曾把後台報表載入時間從 6 秒優化到 1.2 秒。'
         },
         {
@@ -44,22 +46,27 @@
           resume: '1.5 年品牌小編與投廣經驗，曾靠單支短影音帶來 12 萬自然觸及與 80 筆私訊詢問。'
         }
       ],
-      sampleBadAnswer: '嗯...我叫小明，我覺得我個性滿好相處、很願意學習。上一份工作因為覺得主管很難溝通加上想換環境接觸新領域所以離職。如果錄取我一定會努力把事情做好，薪水的話依公司規定都可以。',
       defaultQuestions: [
         {
-          q: '請用 1 分鐘自我介紹，並直接告訴我：為什麼我們應該錄取你，而不是其他有同樣年資的候選人？',
-          focus: '自我介紹與差異化賣點',
-          tip: '套用「現況定位 → 1 個量化戰績 → 跟這職缺的連結」3 段式，不要背身家背景！'
+          qKey: 'job_intro',
+          q: '請用 1 分鐘自我介紹，並直接告訴我：針對這個位置，為什麼我們應該錄取你，而不是其他年資差不多的候選人？',
+          focus: '自我介紹與不可替代賣點',
+          tip: '套用「現況定位 → 1 個量化代表作 → 為什麼貼合這職缺」，別從大學社團念起！',
+          sampleBad: '嗯...我叫小明，畢業後做過兩年相關工作，我覺得我個性很好相處、責任感很強，也很願意多學習新東西。看到貴公司很有發展性，希望能給我一個機會進去學習，我一定會努力把事情做好！'
         },
         {
-          q: '我看你之前待得還算穩，為什麼現在想離開上一份工作？如果遇到跟主管或跨部門意見嚴重衝突，你怎麼處理？',
-          focus: '離職動機與抗壓協作',
-          tip: '千萬別抱怨前東家！轉成「成長瓶頸＋追求更大舞台」，並講 1 個具體化解衝突的實例。'
+          qKey: 'job_conflict',
+          q: '我看你前一份工作待得還行，為什麼想離開？如果進來後遇到工程師或主管完全不認同你的提案，你會怎麼處理？',
+          focus: '離職動機與跨部門衝突化解',
+          tip: '絕不抱怨前主管！離職轉成「尋求更大發揮舞台」，衝突要講「先對齊目標 → 拿數據測試」。',
+          sampleBad: '其實前一份工作是因為前主管很難溝通、想法很固執，而且同事也很難搞常推事情，我覺得待在那裡很沒意思所以想換環境。遇到意見不合的話，如果對方太堅持，我大概就是先照對方意思做吧，免得吵架。'
         },
         {
-          q: '如果今天錄取你，前 90 天你會怎麼快速做出成果？另外，你的期望薪資範圍是多少？',
-          focus: '即戰力思維與談薪技巧',
-          tip: '講 30/60/90 天具體行動，談薪先給合理區間並用過去產值背書，別只說「依公司規定」。'
+          qKey: 'job_90d_salary',
+          q: '如果今天錄取你，報到前 90 天你會先從哪裡下手做出成績？另外，你的期望薪資範圍是多少？',
+          focus: '即戰力思維與談薪錨定',
+          tip: '拆成「前 30 天盤點、60 天小勝、90 天放大」，談薪要報合理區間並用戰績撐腰，別說依公司規定！',
+          sampleBad: '前 90 天我應該會先熟悉環境、多看多學，看看主管交辦什麼我就盡力完成，希望能趕快融入團隊。薪水的話我沒有特別想法，依公司規定都可以，只要有學習機會就好。'
         }
       ]
     },
@@ -70,9 +77,9 @@
       shortName: '外商英文口說',
       lang: 'en-US',
       badge: '英文語音辨識',
-      desc: '針對台灣人最怕的外商英文自我介紹、行為面試（STAR）與臨場商務問答',
-      jdPlaceholder: '(Optional) Paste English JD, e.g., Cross-functional collaboration, global stakeholders, data-driven decisions...',
-      resumePlaceholder: '(Optional) Your background, e.g., 3 years in B2B operations in Taipei, led quarterly client reviews...',
+      desc: '專攻台灣人最怕的外商英文 Pitch、STAR 行為題、與自我缺點／抗壓追問',
+      jdPlaceholder: '(Optional) Paste English JD, e.g., Cross-functional APAC collaboration, KPI reporting, stakeholder alignment...',
+      resumePlaceholder: '(Optional) Your key impact, e.g., 3 years in Taipei e-commerce ops; cut order errors by 25%...',
       presets: [
         {
           label: '🏢 外商 Operations / PM',
@@ -83,26 +90,31 @@
         {
           label: '✈️ 商務英語／口說衝刺',
           role: 'Business English Speaking',
-          jd: 'Express clear opinions under time pressure, structure answers concisely, and propose practical workplace solutions in natural English.',
-          resume: 'Working professional in Taipei aiming to speak confidently with overseas clients and managers.'
+          jd: 'Express clear opinions under time pressure, structure answers concisely, and propose practical workplace solutions.',
+          resume: 'Working professional in Taipei collaborating with overseas partners and managers.'
         }
       ],
-      sampleBadAnswer: 'Hello, my name is Kevin. I am from Taiwan and I want to join your company because your company is very famous and I want to learn more English and new skills. I work very hard and I think I have no big weakness.',
       defaultQuestions: [
         {
+          qKey: 'en_intro',
           q: 'Walk me through your background in 60 seconds, and tell me what makes you a strong fit for this role?',
-          focus: 'English Pitch & Positioning',
-          tip: 'Avoid "I want to learn more". Lead with your core strength + 1 concrete impact number + why this team.'
+          focus: '英文 60 秒定位與亮點',
+          tip: '避開 "I want to learn more"！改講 "Core strength + 1 concrete metric + Why this team".',
+          sampleBad: 'Hello, my name is Kevin from Taiwan. I want to join your company because your company is very famous and I want to learn more English and new skills. I work very hard and I am very friendly.'
         },
         {
+          qKey: 'en_star',
           q: 'Tell me about a time you faced a tight deadline or disagreed with a teammate. How did you handle it?',
-          focus: 'STAR Behavioral Question',
-          tip: 'Use STAR: Situation (1 sentence) → Action (what YOU did) → Result (measurable outcome).'
+          focus: '英文 STAR 衝突與抗壓題',
+          tip: '用 STAR：1 句背景 → 強調「你」採取的具體行動 → 給出結果數字！',
+          sampleBad: 'Last year we had a tight project and my teammate was very stubborn. Everything was stressful and messy, so I just worked overtime every night by myself to finish it on time.'
         },
         {
-          q: 'What is one professional weakness you are actively improving, and how do you handle feedback under pressure?',
-          focus: 'Self-Awareness & Growth Mindset',
-          tip: 'Never say "I have no weakness" or "I work too hard". Pick a real minor gap + concrete system you built to fix it.'
+          qKey: 'en_weakness',
+          q: 'What is one professional weakness you are actively improving, and how do you handle tough feedback?',
+          focus: '英文缺點題與成長心態',
+          tip: '千萬別說 "I have no weakness" 或 "I work too hard"！挑一個真實小缺點＋你已建立的修正系統。',
+          sampleBad: 'Actually I think I have no big weakness, maybe sometimes I am too perfectionist and I work too hard. When my manager gives me negative feedback, I usually feel bad first and try harder next time.'
         }
       ]
     },
@@ -113,9 +125,9 @@
       shortName: '推甄・教甄口試',
       lang: 'zh-TW',
       badge: '教授壓力追問',
-      desc: '原創教授口試與評審實境追問：研究動機、專題貢獻度、臨場危機處理',
-      jdPlaceholder: '（選填）報考系所／類科名稱，例如：台大資管所推甄、國小英語教甄、高普考一般行政...',
-      resumePlaceholder: '（選填）你的專題／教學／實習亮點，例如：大學專題做醫療影像辨識，擔任過兩學期助教...',
+      desc: '原創教授口試與評審實境追問：報考動機、專題真實貢獻、突發危機應變',
+      jdPlaceholder: '（選填）報考系所／類科名稱，例如：台大資管所推甄、國小英語教甄、高普考...',
+      resumePlaceholder: '（選填）你的專題／教學／實習亮點，例如：畢業專題做醫療影像辨識，擔任兩學期助教...',
       presets: [
         {
           label: '📚 研究所推甄口試',
@@ -126,26 +138,31 @@
         {
           label: '🧑‍🏫 教師甄試口試',
           role: '正式教師甄試考生',
-          jd: '審查重點：班級經營、親師溝通危機處理、差異化教學與 108 課綱素養導向設計。',
-          resume: '代理教師 2 年，帶過高年級導師班，擅長結合數位工具提升學生課堂參與度。'
+          jd: '審查重點：班級經營、親師溝通危機處理、差異化教學與素養導向課程設計。',
+          resume: '代理教師 2 年，帶過高年級導師班，擅長結合數位互動工具提升學生課堂參與度。'
         }
       ],
-      sampleBadAnswer: '各位教授好，我報考貴所是因為貴校名聲很好、師資很強，我覺得這領域未來很有發展，所以想進來多學習。我的專題是跟組員一起做的，過程很順利，希望教授能給我一個機會。',
       defaultQuestions: [
         {
-          q: '請簡短自我介紹，並說明：市面上相關系所／學校這麼多，為什麼非我們這裡不可？你具體想解決什麼問題？',
-          focus: '報考動機與研究／教育熱忱',
-          tip: '別只說「貴校名聲好」！必須點出你對該領域具體問題的觀察，以及你準備好的行動方向。'
+          qKey: 'ac_motivation',
+          q: '請簡短自我介紹，並說明：相關系所／學校這麼多，為什麼非我們這裡不可？你具體想解決什麼問題？',
+          focus: '報考動機與明確問題意識',
+          tip: '別只說「貴校名聲好、師資強」！點出你觀察到的具體現象＋為什麼這裡的資源最對口。',
+          sampleBad: '各位教授好，我報考貴所是因為貴校名聲很好、師資非常優秀，而且我覺得這個領域未來很有發展性，所以想進來多學習充實自己，希望教授給我一個機會。'
         },
         {
-          q: '你備審裡提到的專題（或教學實務），如果是團隊合作，哪一個最困難的環節是你一個人解決的？當時遇到什麼失敗？',
-          focus: '真實貢獻度與反思能力',
-          tip: '教授最怕聽到「過程很順利」！具體說出一個卡關點、你怎麼驗證與修正，才顯得有深度。'
+          qKey: 'ac_project',
+          q: '你備審裡提到的專題（或教學實務），如果是團隊合作，最難卡關的地方是哪裡？你個人做了什麼關鍵決定？',
+          focus: '個人真實貢獻度與除錯反思',
+          tip: '千萬別說「過程很順利」！具體講一個失敗或瓶頸、你怎麼查資料驗證修正，教授最愛這段。',
+          sampleBad: '我的專題是跟四個組員一起做的，大家分工很平均，我主要負責幫忙整理資料跟做簡報，整個過程其實很順利沒有遇到太大問題，最後報告也有拿到不錯的分數。'
         },
         {
-          q: '如果進來後發現研究方向不如預期（或在課堂／實務現場遇到家長與突發衝突），你的第一步跟備案是什麼？',
-          focus: '臨場應變與抗壓成熟度',
-          tip: '先穩住情緒與事實盤點 → 提出具體溝通或修正步驟 → 展現負責任與長期投入的態度。'
+          qKey: 'ac_crisis',
+          q: '如果進來後發現研究實驗一直失敗（或在教學／實務現場遇到情緒激動的家長投訴），你的第一步跟備案是什麼？',
+          focus: '臨場危機處理與抗壓成熟度',
+          tip: '遵循「先穩住事實與情緒 → 結構化拆解原因／溝通 → 提出備案與防再發機制」。',
+          sampleBad: '如果遇到失敗或家長生氣，我會先道歉然後自己想辦法撐過去，如果真的解決不了就趕快找指導教授或主任幫忙處理，盡量不要把事情鬧大。'
         }
       ]
     }
@@ -174,7 +191,7 @@
     return Boolean(cfg.apiKey || cfg.proxyUrl);
   }
 
-  /* ======================== 免費 Gemini 文字模型呼叫（含自動模型偵測防 404） ======================== */
+  /* ======================== 免費 Gemini 文字模型呼叫 ======================== */
 
   let cachedModel = null;
 
@@ -203,7 +220,7 @@
     const bodyObj = {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature: 0.55,
+        temperature: 0.6,
         responseMimeType: 'application/json'
       }
     };
@@ -248,27 +265,25 @@
 
     if (isLiveConfigured()) {
       const langRule = sc.lang === 'en-US'
-        ? 'The interview questions (q) MUST be in natural, concise professional English. The focus and tip can be in Traditional Chinese (Taiwan).'
-        : '所有欄位必須使用道地「台灣繁體中文」，禁止中國大陸用語。';
-
+        ? 'The questions (q) and sampleBad MUST be in natural English. focus and tip should be in Traditional Chinese (Taiwan).'
+        : '所有欄位必須使用道地「台灣繁體中文」，禁止中國用語。';
       const personaDesc = persona === 'strict'
-        ? '你是台灣嚴格的部門主管／口試委員，專門抓履歷空洞、邏輯漏洞與壓力追問，問題犀利但專業。'
-        : '你是親切但專業的人資／考官，善於引導候選人展現實力。';
+        ? '你是台灣嚴格的部門主管／口試委員，專門抓履歷空洞、邏輯漏洞與壓力追問。'
+        : '你是親切但專業的人資／考官，重視真實案例與邏輯。';
 
       const prompt = `${personaDesc}
-場景：${sc.name}
-目標職位／報考項目：${role || sc.shortName}
-職缺或審查重點：${jd || '一般該領域核心能力'}
-候選人經歷背景：${resume || '未提供，請出該場景最關鍵的 3 題實戰題'}
+場景：${sc.name}｜職位／報考項目：${role || sc.shortName}
+職缺或審查重點：${jd || '該領域核心能力'}
+候選人經歷背景：${resume || '未提供'}
 
+請設計 3 題「面向完全不同」的原創面試題（第1題定位與代表作、第2題衝突/挫折/實作細節、第3題未來計畫/談薪或危機應變），不得抄襲出版題庫。
 ${langRule}
-所有題目皆須原創，不得抄襲任何出版題庫。
-請回傳純 JSON，格式嚴格如下：
+請只回傳純 JSON：
 {
   "questions": [
-    { "q": "第1題題目", "focus": "本題考察重點(10字內)", "tip": "給考生的一句破題提示(35字內)" },
-    { "q": "第2題題目", "focus": "...", "tip": "..." },
-    { "q": "第3題題目", "focus": "...", "tip": "..." }
+    { "qKey": "live_1", "q": "第1題", "focus": "考察重點(10字內)", "tip": "破題提示(35字內)", "sampleBad": "對應這題的1段典型踩雷示範回答(50-80字)" },
+    { "qKey": "live_2", "q": "第2題", "focus": "...", "tip": "...", "sampleBad": "..." },
+    { "qKey": "live_3", "q": "第3題", "focus": "...", "tip": "...", "sampleBad": "..." }
   ]
 }`;
       const json = await callGeminiJSON(prompt);
@@ -277,14 +292,13 @@ ${langRule}
       }
     }
 
-    // 智慧本機客製出題（若使用者有填職位／JD 關鍵字，自動融入題目中！）
-    await new Promise(r => setTimeout(r, 320));
+    await new Promise(r => setTimeout(r, 260));
     const roleLabel = (role || '').trim();
     const qs = sc.defaultQuestions.map((item, idx) => {
       if (idx === 0 && roleLabel && sc.lang === 'zh-TW') {
         return {
           ...item,
-          q: `請用 1 分鐘自我介紹，並直接告訴我：針對「${roleLabel}」這個位置，為什麼我們應該選你，而不是其他背景相似的競爭者？`
+          q: `請用 1 分鐘自我介紹，並直接告訴我：針對「${roleLabel}」這個位置，為什麼我們應該選你，而不是其他背景相似的候選人？`
         };
       }
       if (idx === 0 && roleLabel && sc.lang === 'en-US') {
@@ -298,111 +312,227 @@ ${langRule}
     return { questions: qs, live: false };
   }
 
-  /* ======================== 2. 評分＋抓雷＋面試官真實 OS＋90 分改寫 ======================== */
+  /* ======================== 2. 逐題獨立的「修辭手術＋雙版本改寫＋主管追問」引擎 ======================== */
+
+  function extractUserMetricSnippet(text, resume) {
+    const src = (text + ' ' + (resume || '')).trim();
+    const m = src.match(/[^，,。.\n]{0,18}\d+\s*(?:%|％|倍|萬|千|小時|天|週|個月|年|人|筆|件|位|秒)[^，,。.\n]{0,14}/);
+    return m ? m[0].trim() : '';
+  }
+
+  function buildPerQuestionRewrites({ qKey, scenarioId, role, resume, answer, metricSnippet }) {
+    const target = role || (SCENARIOS[scenarioId]?.shortName || '這個職位');
+    const proof = metricSnippet || (resume ? resume.slice(0, 46) : '過去主導關鍵專案並優化流程');
+
+    const map = {
+      job_intro: {
+        shortSpoken: `您好，我目前有相關實務經驗，最擅長把需求快速落地成可量化的結果。像我之前${proof}，這讓我很熟悉「${target}」最核心的跨部門推進與數據追蹤。我研究過貴團隊近期的方向，相信進來能直接幫上忙，不只是來學，而是來一起把目標做起來。`,
+        proVersion: `您好！針對「${target}」我用三個重點介紹自己：第一是定位，我專注在從問題拆解到結果交付；第二是代表作，先前我曾${proof}，證明我能在資源有限下交出實際產出；第三是契合度，貴職缺看重的能力正好是我過去兩年反覆驗證的強項，我有把握快速進入狀況、直接貢獻團隊 KPI。`,
+        followUp: `「你剛剛提到『${proof.slice(0, 22)}』，如果當時沒有團隊其他人的資源，你一個人最關鍵的決策是什麼？」`
+      },
+      job_conflict: {
+        shortSpoken: `上一份工作給了我很紮實的基礎，也完成了階段性專案，現在想找舞台更大、更重視數據討論的環境，所以才看「${target}」。至於遇到意見不合，我不會硬碰硬也不會盲從，而是先跟對方確認「我們共同要達成的指標是什麼」，再拿出使用者回饋或小規模測試數據，讓結果說話。`,
+        proVersion: `先說轉職動機：我在前東家已經把現有負責的模組跑順（例如${proof}），接下來希望能進到產品節奏更快的團隊擴大影響力，因此主動鎖定貴公司。面對跨部門或主管的意見分歧，我習慣用三步驟處理：先重述對方最在意的風險、把兩邊的假設拆成可驗證的小指標、再約定一個一週的 A/B 測試或 MVP 實驗。這套做法過去幫我化解過多次卡關，最後雙方都服氣。`,
+        followUp: `「說一個真的吵到快翻臉、但最後你還是照對方版本做卻出包的例子——你當時怎麼收尾？」`
+      },
+      job_90d_salary: {
+        shortSpoken: `如果順利報到，前 30 天我會先盤點現有流程跟核心痛點，把大家最卡的 1 件小事修好建立信任；60 天內主導上線一個有感優化；90 天拉出可追蹤的成果數據。薪資部分，參考我過去的實務產出與市場行情，我期望年薪或月薪落在合理成長 10%～15% 的區間，當然也很願意依職責範圍一起討論！`,
+        proVersion: `我會用 30-60-90 天推進：前 30 天做「深度診斷」，訪談上下游同事並盤點現有數據漏斗，交出一份優先順序清單；第 60 天交付「第一個快速勝利（Quick Win）」，優先改善投入小、成效明確的瓶頸；第 90 天建立可複製的追蹤機制，確保成果穩定放大。至於期望薪資，考量我過去曾${proof}、進來即可減少團隊摸索成本，我的期望區間是市場中上水準（例如現薪 +12%～18%），若貴公司獎金結構不同，我都可以看總年薪彈性討論。`,
+        followUp: `「如果公司給的核薪比你期望低 15%，但承諾半年後看表現調薪，你會接嗎？為什麼？」`
+      },
+      en_intro: {
+        shortSpoken: `Hi! I'm a hands-on specialist focused on ${target}. In my last role, ${metricSnippet ? `I delivered strong impact (${metricSnippet})` : 'I streamlined core workflows and improved execution speed by over 20%'}. What excites me about your team is how directly my background matches your APAC goals—I'm ready to contribute from week one.`,
+        proVersion: `Thanks for having me. I'd sum up my fit for ${target} in three points: First, I specialize in turning ambiguous operational problems into measurable results. Second, my proudest track record was ${resume ? resume.slice(0, 80) : 'reducing recurring workflow errors by 25% across regional teams'}. Third, I've been following your team's expansion, and I'm excited to bring that exact execution discipline to help hit your upcoming quarterly KPIs.`,
+        followUp: `"That's a clean pitch—can you walk me through the exact metric you personally owned versus your team's?"`
+      },
+      en_star: {
+        shortSpoken: `Sure—on a recent tight-deadline launch, a teammate and I disagreed on scope. Instead of working silently in silos, I scheduled a 15-minute alignment call, listed the top two customer risks, and proposed cutting non-essential items for phase two. We shipped on time with zero critical bugs, and our collaboration actually got stronger afterward.`,
+        proVersion: `Situation: Two weeks before a major release, a key stakeholder pushed for extra features that risked missing our deadline. Task: As the owner of delivery quality, I needed to protect the launch date without damaging trust. Action: I mapped out the trade-offs in a one-page data brief showing timeline impact, proposed a phased rollout, and got quick sign-off from both sides. Result: We hit 100% of our launch KPIs on schedule and delivered the phase-two requests smoothly ten days later.`,
+        followUp: `"What if that teammate still refused your phased rollout—how would you escalate without sounding defensive?"`
+      },
+      en_weakness: {
+        shortSpoken: `Earlier in my career, I tended to spend too much time polishing details before sharing drafts. I realized that slowed down team feedback. Now I use a strict "80% draft rule"—I share rough outlines within 24 hours to align early. When I receive tough feedback, I treat it as free data: clarify the expectation, adjust fast, and follow up to confirm.`,
+        proVersion: `One real growth area I've worked hard on is delegating early instead of jumping in to fix bottlenecks myself. A year ago, that habit made me a single point of failure during peak weeks. To solve it, I built lightweight SOP checklists and weekly handoff reviews—which cut my ad-hoc fire-fighting time by roughly 30%. On tough feedback: I pause any emotional reaction, ask one clarifying question to make sure I understood the root issue, and turn it into a concrete action item by the next check-in.`,
+        followUp: `"Give me a specific time your '80% draft' backfired with a senior leader—what did you learn?"`
+      },
+      ac_motivation: {
+        shortSpoken: `各位老師好，我鎖定貴所／本校的「${target}」，不是只看名聲，而是我在過去專題與實務中（${proof}），發現了一個現場很常卡關的具體問題。我看過貴所幾位老師近期的研究與課程架構，剛好是我最想深入驗證的方向，所以我已經整理好初步構想，希望能進來紮實做出成果。`,
+        proVersion: `各位評審老師好！我選擇「${target}」源於一個很明確的問題意識：過去我在${proof}的過程中，觀察到實務現場常因方法不夠系統化而效率打折。比對過幾個系所／單位後，發現貴單位在跨領域實作與理論基礎上的訓練最貼近我想解的題目。我這半年已主動先讀完相關文獻並做了小規模原型測試，期待進來後能把這份觀察轉化為有價值的論文／教學成果。`,
+        followUp: `「你說看過我們老師的研究——那你具體舉出最近一篇你讀過、而且覺得有可以延伸改進的地方？」`
+      },
+      ac_project: {
+        shortSpoken: `我們專題確實是團隊合作，但我個人主責的是最核心的資料清理與架構驗證這一段。中途我們其實卡關了整整兩週，準確率一直拉不上去；後來我把錯誤樣本一筆筆抓出來重看，發現是資料標註規則不一致，重新整理後成效才明顯跳升，這讓我學到「先驗證假設再寫程式／改設計」的重要性。`,
+        proVersion: `這個專案雖然是多人協作，但我的個人關鍵貢獻在「系統瓶頸排除」。專案中期我們遇到真實瓶頸：原先照教科書套用的方法在實測資料上完全失準。當時我主動跳出來設計了三組對照實驗，逐層排查後才定位出關鍵變因，最終讓整體表現大幅改善（${proof}）。如果重來一次，我會在第一週就先建立自動化驗證指標，避免後期返工。`,
+        followUp: `「如果當時組員不同意你花時間重標資料、只想趕快交差拿分數，你怎麼說服他們？」`
+      },
+      ac_crisis: {
+        shortSpoken: `遇到實驗卡關或家長情緒激動時，我的第一步絕對不是急著辯解，而是「先承接情緒、再盤點事實」。如果是家長投訴，我會先同理對方擔心孩子的出發點，把客觀紀錄整理清楚約時間面對面溝通，同時提出具體改善方案與追蹤時間點；遇到超出權責的狀況也會帶著「已經整理好的兩個備案」請主管或老師指導，而不是只丟問題。`,
+        proVersion: `我會用「穩、拆、備」三步驟面對危機：第一步「穩」——先冷靜傾聽並記錄客觀事實，避免在情緒高點下做錯誤承諾；第二步「拆」——把問題拆成「馬上能止血的短期處置」與「根因修正」，例如親師衝突先還原現場並約定雙週回報，研究失敗先拆變因做最小對照測試；第三步「備」——永遠先準備 Plan B 並主動向指導教授／主任匯報進度，讓團隊放心我是能扛事的人。`,
+        followUp: `「如果對方還是不領情、堅持要求你立刻照他不合理的要求改，你底線會畫在哪裡？」`
+      }
+    };
+
+    return map[qKey] || map.job_intro;
+  }
 
   function evaluateOffline({ scenarioId, persona, questionObj, answer, role, jd, resume }) {
     const sc = SCENARIOS[scenarioId] || SCENARIOS.job104;
     const text = (answer || '').trim();
     const isEn = sc.lang === 'en-US';
     const wordLen = isEn ? text.split(/\s+/).filter(Boolean).length : text.length;
+    const qKey = questionObj.qKey || 'job_intro';
 
     const redFlags = [];
-    let structure = 62;
-    let persuasion = 55;
-    let relevance = 60;
+    const surgeries = []; // { bad, better, why }
+    let structure = 64;
+    let persuasion = 56;
+    let relevance = 62;
     let delivery = 66;
 
-    // 偵測具體量化數字（STAR 證據力）
-    const hasNumbers = /\d+\s*(%|％|倍|萬|千|小時|天|週|個月|年|人|筆|件|位|k|K|M|\$)/.test(text);
-    if (hasNumbers) {
-      persuasion += 20;
-      structure += 8;
-    } else {
-      redFlags.push(isEn
-        ? '缺少具體數字成果（例如提升幾 %、省下多少小時），說服力偏弱'
-        : '全程沒有任何「量化數字」（如提升幾%、省下幾小時、負責幾人），聽起來像空泛自評');
-    }
-
-    // 偵測回答長度
-    if ((isEn && wordLen < 20) || (!isEn && wordLen < 35)) {
-      structure -= 14;
-      delivery -= 10;
-      redFlags.push('回答篇幅太短，考官會覺得你沒準備或對這份機會不夠重視');
-    } else if ((isEn && wordLen >= 40) || (!isEn && wordLen >= 75)) {
-      structure += 12;
-      delivery += 10;
-    }
-
-    // 偵測台灣／英文經典面試踩雷話術
-    const traps = [
-      { re: /多學習|學東西|接觸新領域|learn more|learn new skills/i, msg: '踩雷詞「想多學習／learn more」：公司是付薪水請你來解決問題的，不是免費補習班！' },
-      { re: /主管很難溝通|前公司很爛|同事很難搞|討厭前老闆|環境不好/i, msg: '踩雷詞「抱怨前主管／前公司」：面試官會立刻擔心你進來後也會用同樣態度看新團隊！' },
-      { re: /依公司規定|都可以|隨便|沒意見/i, msg: '踩雷詞「依公司規定／都可以」：聽起來缺乏對自身市場價值的掌握，容易被壓低核薪！' },
-      { re: /沒什麼缺點|沒有缺點|no (big )?weakness/i, msg: '踩雷詞「沒什麼缺點」：會讓考官覺得自我覺察不足或不夠誠實。' },
-      { re: /貴校名聲|很有名|very famous|給我一個機會|會努力/i, msg: '踩雷詞「名聲很好／會努力」：太客套空泛，每位候選人都這樣講，完全沒有記憶點！' },
-      { re: /過程很順利|沒什麼問題/i, msg: '踩雷詞「過程很順利」：考官想看你怎麼拆解難題，說很順利反而像你沒實際動手做！' }
+    // 1. 通用地雷句捕捉＋直接產生「紅綠手術對照」
+    const surgicalTraps = [
+      {
+        re: /(多學習|學東西|進去學習|充實自己|多看多學|learn more|learn new skills)/i,
+        flag: '把公司／研究所講成「補習班」，考官最想知道你能貢獻什麼，而不是只想來學！',
+        better: isEn ? 'apply my past track record to deliver measurable results fast' : '把過去累積的實戰能力，直接轉化成團隊可量化的產出'
+      },
+      {
+        re: /(前主管很難溝通|主管很難溝通|同事也很難搞|想法很固執|前公司很爛|很沒意思|very stubborn|stressful and messy)/i,
+        flag: '公開抱怨前主管或同事，考官會立刻懷疑你的合作度與抗壓性！',
+        better: isEn ? 'we had different priorities on scope, so I aligned both sides with data' : '過去累積了紮實經驗，現在想找更重視數據討論與快速迭代的團隊舞台'
+      },
+      {
+        re: /(依公司規定|沒有特別想法|都可以|隨便)/i,
+        flag: '談薪說「依公司規定都可以」，等於放棄談判權、容易被壓低底薪！',
+        better: '參考市場行情與我過往能帶來的產值，期望落在合理成長 10%～15% 的區間，也願意依職責討論'
+      },
+      {
+        re: /(先照對方意思做|免得吵架|照對方意思|worked overtime every night by myself)/i,
+        flag: '衝突只靠「吞忍／自己硬扛加班」，主管會覺得你缺乏向上溝通與協作能力！',
+        better: isEn ? 'I proposed a 15-min alignment call to agree on priorities and a phased rollout' : '我先對齊雙方共同目標，再用小規模測試數據一起決定最穩的版本'
+      },
+      {
+        re: /(沒有缺點|沒什麼缺點|no big weakness|too perfectionist|work too hard)/i,
+        flag: '「沒缺點／太完美主義」是面試官最討厭的假謙虛，顯得缺乏真實反思！',
+        better: isEn ? 'I used to over-polish early drafts, so I built an 80% early-review habit' : '我以前太追求初稿完美而延後對齊，現在改成 24 小時內先交 80% 草案快速修正'
+      },
+      {
+        re: /(貴校名聲很好|名聲很好|師資非常優秀|very famous|給我一個機會|會努力)/i,
+        flag: '客套話太通用，套在任何公司／學校都成立，完全沒有記憶點！',
+        better: isEn ? 'your team’s recent APAC expansion directly matches the workflows I improved' : '貴單位在特定實作領域的方向，正好對口我過去專題觀察到的核心痛點'
+      },
+      {
+        re: /(過程其實很順利|過程很順利|沒有遇到太大問題|幫忙整理資料跟做簡報)/i,
+        flag: '說「過程很順利／只負責整理資料」，教授會懷疑你根本不是專題核心成員！',
+        better: '中期曾遇到準確率停滯的瓶頸，我親自排查錯誤樣本並重整規則，最後成功拉升成效'
+      },
+      {
+        re: /(自己想辦法撐過去|找指導教授或主任幫忙|不要把事情鬧大)/i,
+        flag: '危機處理只說「自己撐／丟給長官」，少了結構化止血步驟與備案！',
+        better: '先冷靜承接情緒與盤點事實，提出短期止血方案，並帶著兩個可行備案向主管／老師匯報'
+      }
     ];
 
-    traps.forEach(t => {
-      if (t.re.test(text)) {
-        redFlags.push(t.msg);
-        persuasion -= 10;
+    surgicalTraps.forEach(t => {
+      const m = text.match(t.re);
+      if (m) {
+        redFlags.push(t.flag);
+        surgeries.push({ bad: m[0], better: t.better });
+        persuasion -= 11;
         relevance -= 8;
       }
     });
 
-    // 結構關鍵字加分
-    if (/首先|第一|第二|最後|結果|因此|針對|具體|First|Second|As a result|Specifically|led to/i.test(text)) {
-      structure += 12;
+    // 2. 針對「每一題專屬必考要素」做精準檢查（不會 3 題檢查一樣的東西！）
+    const hasNumbers = /\d+\s*(%|％|倍|萬|千|小時|天|週|個月|年|人|筆|件|位|k|K|M|\$)/.test(text);
+    if (qKey === 'job_intro' || qKey === 'en_intro' || qKey === 'ac_motivation') {
+      if (!hasNumbers) {
+        redFlags.push('自我介紹／動機題缺少「1 個量化戰績數字」（例：提升 18%、省下 4 小時），很難壓過其他候選人');
+        surgeries.push({ bad: '（缺少量化成果）', better: isEn ? 'Add 1 concrete metric (e.g., cut errors by 25% / boosted conversion 18%)' : '補進 1 句具體數字戰績（例：「曾讓轉換率提升 18%」或「省下每週 5 小時人力」）' });
+        persuasion -= 8;
+      } else {
+        persuasion += 18;
+      }
+    } else if (qKey === 'job_conflict' || qKey === 'en_star' || qKey === 'ac_project') {
+      if (!/溝通|數據|測試|實驗|排查|對齊|驗證|align|data|test|result|outcome/i.test(text)) {
+        redFlags.push('這題考的是「解決衝突／排錯的具體方法」，你缺少「對齊目標 → 數據／實驗驗證」的步驟');
+        surgeries.push({ bad: '（缺少拆解步驟）', better: isEn ? 'State 1 concrete alignment action + measurable result' : '補上「先對齊共同 KPI → 做小規模數據驗證 → 最後達成的結果」' });
+        structure -= 10;
+      } else {
+        structure += 14;
+        persuasion += 12;
+      }
+    } else if (qKey === 'job_90d_salary') {
+      if (!/30|60|90|第一個月|盤點|短期/i.test(text)) {
+        redFlags.push('沒有拆出「30 / 60 / 90 天」具體落地節奏，聽起來像進來要等主管餵指令');
+        surgeries.push({ bad: '（缺少階段目標）', better: '拆成「前 30 天盤點痛點 → 60 天交付第一個小成果 → 90 天放大指標」' });
+        structure -= 12;
+      } else {
+        structure += 16;
+      }
+      if (!/\d+\s*(k|K|萬|千|%|％)|區間|市場行情/.test(text)) {
+        redFlags.push('沒有報出「具體期望薪資區間」，談薪容易被動！');
+        persuasion -= 8;
+      } else {
+        persuasion += 14;
+      }
+    } else if (qKey === 'en_weakness' || qKey === 'ac_crisis') {
+      if (!/系統|機制|規則|備案|步驟|流程|habit|checklist|system|plan/i.test(text)) {
+        redFlags.push('這題高分關鍵是提出「具體修正系統／Plan B 備案」，而不只是口頭說會改進');
+        surgeries.push({ bad: '（只說會努力改進）', better: isEn ? 'Name the exact habit/checklist you built and the result it produced' : '明確說出你建立的檢查流程／Plan B 備案，證明可複製而非碰運氣' });
+        structure -= 10;
+      } else {
+        structure += 14;
+        relevance += 12;
+      }
+    }
+
+    // 長度與結構檢查
+    if ((isEn && wordLen < 18) || (!isEn && wordLen < 35)) {
+      structure -= 12;
+      delivery -= 10;
+      redFlags.push('回答過短，考官難以評估你的真實思考深度');
+    } else if ((isEn && wordLen >= 35) || (!isEn && wordLen >= 68)) {
+      delivery += 10;
+    }
+
+    if (/首先|第一|第二|最後|結果|因此|針對|具體|First|Second|Action|Result|Specifically/i.test(text)) {
+      structure += 10;
       delivery += 6;
-    } else {
-      redFlags.push('缺少明確分段連接詞（如「首先、舉例來說、最後結果是…」），口說時容易越講越散');
     }
 
-    // 與職缺／履歷關鍵字呼應
-    if ((role && text.includes(role.slice(0, 2))) || (resume && text.length > 50)) {
-      relevance += 14;
-    }
+    if (hasNumbers) persuasion += 8;
 
-    const clamp = v => Math.max(32, Math.min(95, Math.round(v)));
+    const clamp = v => Math.max(30, Math.min(95, Math.round(v)));
     structure = clamp(structure);
     persuasion = clamp(persuasion);
     relevance = clamp(relevance);
     delivery = clamp(delivery);
     const total = Math.round(structure * 0.25 + persuasion * 0.3 + relevance * 0.25 + delivery * 0.2);
 
-    const strictPrefix = persona === 'strict'
-      ? '（皺眉在履歷旁做記號）'
-      : '（微笑點頭，但心裡默默扣分）';
+    const metricSnippet = extractUserMetricSnippet(text, resume);
+    const rewrites = buildPerQuestionRewrites({ qKey, scenarioId, role, resume, answer: text, metricSnippet });
 
+    const strictPrefix = persona === 'strict' ? '（眉頭一皺，在評分表畫紅線）' : '（禮貌微笑，但心裡幫你扣了幾分）';
     let innerOS;
     if (total >= 80) {
-      innerOS = `${strictPrefix}「這題答得很有條理，也有帶出實際作為！如果能再補上這段經驗怎麼直接幫我們團隊少走彎路，我就會想進下一關了。」`;
-    } else if (redFlags.length >= 2) {
-      innerOS = `${strictPrefix}「坦白說，這段聽起來跟我今天面試的前 5 個人幾乎一模一樣。${redFlags[0].split('：')[0]}，我聽完還是不知道你進來第一個月能幫我解決哪個痛點。」`;
+      innerOS = `${strictPrefix}「這題答得很穩、結構跟邏輯都在線！只要把後面我預告的那句追問也先準備好，基本上就穩過這一關了。」`;
+    } else if (surgeries.length > 0) {
+      innerOS = `${strictPrefix}「你剛剛講出『${surgeries[0].bad}』的時候我其實就先扣分了——${redFlags[0].split('，')[0]}。這題改照下面 30 秒口語版重講一次，體感會差超多！」`;
     } else {
-      innerOS = `${strictPrefix}「態度是誠懇的，但少了具體案例跟數字支撐，我很難說服大主管用比較高的薪資把你核下來。」`;
-    }
-
-    const targetRole = role || sc.shortName;
-    const resumeHint = resume ? resume.slice(0, 48) : '過去主導關鍵專案並優化流程的實戰經驗';
-
-    let rewrite;
-    if (isEn) {
-      rewrite = `Hi, I'm a results-driven professional specializing in ${targetRole}. In my previous role (${resumeHint}), I identified a recurring bottleneck, took ownership of cross-team alignment, and delivered a measurable improvement of around 20% in efficiency. What excites me about your team is how directly my hands-on track record matches your current goals—I'm confident I can ramp up fast and contribute measurable value in the first 90 days.`;
-    } else if (scenarioId === 'academic') {
-      rewrite = `各位老師好，我之所以鎖定貴所／本校的「${targetRole}」，是因為我在實務與專題中（${resumeHint}），發現了一個具體且值得深入解決的核心問題。當時我們在關鍵階段一度卡關，後來我主動重新盤點資料並做了兩輪驗證，才把成果穩定落地。未來進入這裡後，我希望能延續這個問題意識，在第一年就把基礎打穩並產出具代表性的實作成果。`;
-    } else {
-      rewrite = `您好！針對「${targetRole}」這個職位，我最核心的優勢是「能把模糊需求落地成量化結果」。以我過去的經驗為例（${resumeHint}），當時團隊遇到進度與成效瓶頸，我先拆解關鍵數據找出前兩大痛點，再協調跨部門在兩週內完成調整，最終讓核心指標顯著提升。這也是我特別看好貴公司這份職缺的原因——我能帶著這套經驗快速上手，前 90 天先幫團隊穩住最急迫的產出。`;
+      innerOS = `${strictPrefix}「方向沒錯，但聽完沒有記憶點跟具體證據，我很難在面試後跟大主管強力推薦你。」`;
     }
 
     return {
       total,
       scores: { structure, persuasion, relevance, delivery },
       innerOS,
-      redFlags: redFlags.slice(0, 3),
-      rewrite,
-      oneLineVerdict: total >= 80 ? '表現穩健，已有進複試水準！' : total >= 65 ? '觀念正確，補上數字戰績就能大加分' : '踩到常見面試地雷，建議直接背下 90 分改寫稿！',
+      redFlags: [...new Set(redFlags)].slice(0, 3),
+      surgeries: surgeries.slice(0, 3),
+      rewriteShort: rewrites.shortSpoken,
+      rewritePro: rewrites.proVersion,
+      followUp: rewrites.followUp,
+      oneLineVerdict: total >= 80 ? '表現有即戰力，已達進複試水準！' : total >= 65 ? '底子不錯，改掉關鍵扣分句就能衝 85+' : '這題踩到經典地雷，看下方「紅綠語句手術」馬上補救！',
       live: false
     };
   }
@@ -413,10 +543,10 @@ ${langRule}
 
     if (isLiveConfigured()) {
       const tone = persona === 'strict'
-        ? '你是犀利、直白但專業的台灣嚴格主管／口試委員，innerOS 要寫出面試官聽完內心最真實的 OS（微毒舌但超中肯）。'
+        ? '你是犀利、直白但專業的台灣嚴格主管／口試委員，innerOS 要具體點出候選人剛剛哪一句話讓你扣分或加分。'
         : '你是親切、專業且一針見血的台灣資深人資／考官。';
       const rewriteLang = sc.lang === 'en-US'
-        ? '"rewrite" 必須用道地自然的高分商務英文撰寫（約 70–110 字），其餘評語與 innerOS 用台灣繁體中文。'
+        ? '"rewriteShort" (45-65 words natural spoken English) and "rewritePro" (80-115 words senior STAR English) and "followUp" MUST be in natural English; other explanations in Traditional Chinese (Taiwan).'
         : '所有欄位皆須使用道地「台灣繁體中文」，禁止中國用語。';
 
       const prompt = `${tone}
@@ -424,17 +554,27 @@ ${langRule}
 職缺或審查重點：${jd || '未提供'}
 候選人背景：${resume || '未提供'}
 本題題目：${questionObj.q}
-候選人回答：${answer}
+本題考察重點：${questionObj.focus}
+候選人剛剛的實際回答：${answer}
 
+【重要要求】
+1. 必須「100% 針對本題題目」與「候選人剛剛這段實際回答」評分與改寫，嚴禁答非所問或套用別題的自我介紹罐頭稿！
+2. "surgeries" 必須直接引用候選人原話中空泛或踩雷的片段（bad），並給出精準替換講法（better）。
+3. 提供兩種改寫："rewriteShort"（30秒自然口語好背版，像真人講話）與 "rewritePro"（進階高薪／高分架構版）。
+4. "followUp" 寫出面試官聽完這段回答後，80% 會緊咬著問的下一句壓力追問。
 ${rewriteLang}
-請嚴格依據候選人實際回答內容打分（不要亂灌水），回傳純 JSON：
+
+請只回傳純 JSON：
 {
   "total": 0到100整數,
   "scores": { "structure": 0到100, "persuasion": 0到100, "relevance": 0到100, "delivery": 0到100 },
-  "innerOS": "面試官聽完這段回答心裡最真實的 OS（40～75字，有畫面感）",
-  "redFlags": ["抓出的第1個踩雷點或空泛處", "第2個可優化處"],
-  "rewrite": "直接幫候選人改寫成 90 分、自然好背的逐字稿",
-  "oneLineVerdict": "一句 20 字內的毒舌／精準總評"
+  "innerOS": "面試官聽完這題心裡最真實的 OS（45～80字，引用候選人內容）",
+  "redFlags": ["抓出的第1個踩雷點", "第2個可優化處"],
+  "surgeries": [{ "bad": "候選人原句片段", "better": "高情商精準改講法" }],
+  "rewriteShort": "30 秒自然口語高分版",
+  "rewritePro": "進階高薪／高分架構版",
+  "followUp": "面試官接下來最可能緊咬追問的一句話",
+  "oneLineVerdict": "20字內精準總評"
 }`;
       const json = await callGeminiJSON(prompt);
       return {
@@ -447,17 +587,20 @@ ${rewriteLang}
         },
         innerOS: json.innerOS || '',
         redFlags: Array.isArray(json.redFlags) ? json.redFlags : [],
-        rewrite: json.rewrite || '',
-        oneLineVerdict: json.oneLineVerdict || '持續練習就能穩穩拿下錄取！',
+        surgeries: Array.isArray(json.surgeries) ? json.surgeries : [],
+        rewriteShort: json.rewriteShort || json.rewrite || '',
+        rewritePro: json.rewritePro || json.rewrite || '',
+        followUp: json.followUp || '',
+        oneLineVerdict: json.oneLineVerdict || '持續針對弱點修辭就能穩穩過關！',
         live: true
       };
     }
 
-    await new Promise(r => setTimeout(r, 420));
+    await new Promise(r => setTimeout(r, 380));
     return evaluateOffline(params);
   }
 
-  /* ======================== 3. 生成 4:5「面試防雷戰報卡 PNG」（適合發 Threads / Dcard） ======================== */
+  /* ======================== 3. 生成 4:5「面試防雷戰報卡 PNG」 ======================== */
 
   function drawRoundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -474,17 +617,10 @@ ${rewriteLang}
     const lines = [];
     let cur = '';
     for (const ch of chars) {
-      if (ch === '\n') {
-        lines.push(cur);
-        cur = '';
-        continue;
-      }
+      if (ch === '\n') { lines.push(cur); cur = ''; continue; }
       if (ctx.measureText(cur + ch).width > maxW && cur) {
-        lines.push(cur);
-        cur = ch;
-      } else {
-        cur += ch;
-      }
+        lines.push(cur); cur = ch;
+      } else cur += ch;
     }
     if (cur) lines.push(cur);
     if (lines.length > maxLines) {
@@ -501,14 +637,12 @@ ${rewriteLang}
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
 
-    // Deep slate editorial background
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, '#0F172A');
     bg.addColorStop(1, '#1E293B');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle accent glow
     const glow = ctx.createRadialGradient(880, 180, 20, 880, 180, 420);
     glow.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
     glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
@@ -517,7 +651,6 @@ ${rewriteLang}
 
     const font = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
 
-    // Top badge
     drawRoundRect(ctx, 72, 72, 420, 56, 28);
     ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
     ctx.fill();
@@ -531,7 +664,6 @@ ${rewriteLang}
     ctx.textBaseline = 'middle';
     ctx.fillText('🎙️ 面試防雷考官｜實戰評估報告', 98, 100);
 
-    // Title
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `900 54px ${font}`;
     ctx.fillText(role || scenarioName, 72, 195);
@@ -540,7 +672,6 @@ ${rewriteLang}
     ctx.font = `700 28px ${font}`;
     ctx.fillText(`模擬場景：${scenarioName}（3 題語音實戰）`, 72, 250);
 
-    // Big Score Card
     drawRoundRect(ctx, 72, 305, W - 144, 280, 32);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
@@ -572,7 +703,6 @@ ${rewriteLang}
     ctx.font = `700 25px ${font}`;
     ctx.fillText(`最需補強項目：${weakestLabel}`, 436, 488);
 
-    // 4 Metrics Bars
     const metrics = [
       { label: '結構邏輯', val: avgMetrics.structure },
       { label: '數據說服力', val: avgMetrics.persuasion },
@@ -599,7 +729,6 @@ ${rewriteLang}
       my += 84;
     });
 
-    // Interviewer OS quote box
     drawRoundRect(ctx, 72, 1005, W - 144, 210, 28);
     ctx.fillStyle = 'rgba(255, 251, 235, 0.10)';
     ctx.fill();
@@ -617,7 +746,6 @@ ${rewriteLang}
     const qLines = wrapLines(ctx, topQuote, W - 220, 3);
     qLines.forEach((ln, idx) => ctx.fillText(ln, 110, 1104 + idx * 40));
 
-    // Footer
     ctx.fillStyle = '#94A3B8';
     ctx.font = `700 24px ${font}`;
     ctx.textAlign = 'center';
