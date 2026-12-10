@@ -1,10 +1,10 @@
 /**
- * 面試防雷考官｜66 題台灣原創高頻題庫模組 (question-bank.js)
+ * 面試防雷考官｜100 題台灣原創高頻題庫模組 (question-bank.js v6)
  * ============================================================
- * - 4 大場景 × 11 個獨立子考科 × 每科 6 題 ＝ 共 66 題（100% 原創無版權爭議）
+ * - 4 大場景 × 11 個獨立子考科 ＝ 共 100 題（100% 原創無版權爭議）
+ * - 主打考科深度加厚：104 轉職通用 20 題、多益口說 12 題、公職國營 12 題、駕照路權 12 題、外商 STAR 8 題
  * - 每題獨立配置：語言 (zh-TW / en-US)、難度、考察重點、破題提示、踩雷範例、
  *   專屬關鍵字檢測、30 秒自然口語版、進階高薪／高分版、以及 80% 會被緊咬的壓力追問！
- * - 日後擴充到 200+ 題只需編輯此檔，無需更動主程式。
  */
 
 (function (global) {
@@ -33,14 +33,14 @@
       icon: '💼',
       name: '台灣職場／104 轉職面試',
       shortName: '104 轉職面試',
-      badge: '4 大職位・24 題',
-      desc: '拆成「通用必考／科技業 PM／軟體工程師／行銷業務」4 套獨立題庫，不混題！',
+      badge: '4 大職位・38 題',
+      desc: '含 20 題通用轉職必考＋PM／工程師／行銷業務 4 套獨立題庫！',
       jdPlaceholder: '（選填）貼上 104 職缺說明，接免費 AI 後考官會依職缺再出客製追問...',
       resumePlaceholder: '（選填）寫 2 句你的量化戰績，例：2 年電商企劃，讓結帳轉換率提升 18%...',
       tracks: [
         {
           id: 'job_general',
-          label: '🔥 通用轉職必考 (6題)',
+          label: '🔥 通用轉職必考 (20題)',
           role: '台灣職場轉職候選人',
           jd: '評估核心即戰力、離職動機真實性、跨部門協作與談薪談判能力。',
           resume: '具備 2–3 年相關專案執行經驗，擅長流程優化與跨團隊溝通。',
@@ -110,6 +110,160 @@
               '我之前曾因沒跟上下游再次確認規格，導致上線前一天發現資料格式不合。當時我第一時間主動通報主管不隱瞞，連夜提出替代方案準時止血；事後我直接做了一份上線前檢核表，之後經手的十幾個專案再也沒踩過同個坑。',
               '確實有過一次讓我印象深刻的失誤：前期我太依賴口頭確認，造成專案中期需求認知落差、差點延誤時程。我當下立刻盤點影響範圍，帶著兩個止血方案向主管與合作方透明同步，將延誤壓到最低；復盤後我建立了「關鍵節點書面確認清單」，讓團隊後續返工率直接下降一半。',
               '「當時主管聽到你出包時很生氣吧？你第一句話是怎麼跟主管開口的？」'
+            ),
+            q(
+              'jg7', '💀 魔王題', '履歷空白期解釋', 'zh-TW',
+              '我看你上一份工作離職到現在空了快半年，這段空白期你都在做什麼？會不會進來後要花很久適應？',
+              '別說「休息放鬆、隨便投履歷」！展現這段時間的「主動升級＋整理好明確求職方向」！',
+              '這半年就想說工作太累先休息充電、出去玩，順便慢慢看 104 有沒有喜歡的職缺再投。',
+              /專案|進修|作品|系統|方向|整理|實作|校準/,
+              '把空窗期轉成「有計畫的盤點＋實作或進修產出」，證明你現在狀態比之前更穩！',
+              '前兩個月我確實先處理家裡事務並讓自己徹底歸零；後四個月我做了兩件很有收穫的事：第一，系統化進修目前產業最需要的 AI 工作流與數據工具；第二，把過往專案整理成作品集。現在不只方向超明確，馬上進入高強度工作完全沒問題。',
+              '這段空窗期是我刻意留給自己的「職涯校準期」：前段處理私人與健康調整，確保下一份工作能全力投入；後段我每週維持固定作息，自主進修核心工具並做了兩個小型實作驗證，同時深聊了幾位業界前輩確認長期定位。這讓我現在進團隊反而比倉促跳槽時更清醒、更穩。',
+              '「這半年你有面試其他公司嗎？為什麼到現在還沒決定去哪一家？」'
+            ),
+            q(
+              'jg8', '💀 魔王題', '短年資／換工作太頻繁', 'zh-TW',
+              '看你這三年換了兩三份工作，平均每份待不到一年，我們怎麼知道你進來不會半年又跑了？',
+              '誠實承擔早期摸索教訓 → 點出「現在已明確知道自己要什麼」＋貴公司哪一點會讓你待超過三年！',
+              '沒辦法啊，前面兩間公司進去才發現跟面試講的不一樣，文化不合我就趕快止損了。',
+              /標準|檢核|長期|深耕|共識|檢討|確認/,
+              '別把責任全推給前公司！展現「我已建立選公司標準，這份職缺精準符合我 3 年深耕目標」',
+              '我完全理解您的顧慮，早期我確實太快做決定、面試前沒有把工作內容問透。經歷那兩次後，我現在挑職缺非常謹慎——我已反覆研究過貴團隊的業務模式與階段目標，確認這就是我想深耕 3 年以上的舞台，所以這次不會再草率試錯。',
+              '謝謝您直接問出來。坦白說前兩段短經歷讓我學到寶貴的一課：以前我只看職稱沒看團隊節奏與預期目標。現在我找下一站前會先做深度功課，甚至在面試階段就對齊考核標準與協作方式。我非常看好貴公司正在打的市場，這一次我是帶著長期累積、至少深耕 3 年的決心來的。',
+              '「那如果進來三個月後，你發現實際日常工作有 30% 是瑣碎行政雜事，你還會留嗎？」'
+            ),
+            q(
+              'jg9', '🔥 必考', '跨產業／無經驗轉職', 'zh-TW',
+              '你過去完全沒有我們這個產業的經驗，我們為什麼不直接找一個做過同產業的人就好？',
+              '強調「可遷移核心能力（80% 共通）」＋「你已經自學做好產業功課（減低訓練成本）」＋「跨界新視角」！',
+              '雖然我沒做過這行，但我學習能力很強、也很有熱情，只要有人帶我應該很快就能上手！',
+              /遷移|共通|功課|痛點|視角|拆解|流程/,
+              '把「沒經驗」換成「可遷移的硬實力＋已研究貴產業痛點＋零包袱的新視角」',
+              '同產業人選的優勢是熟悉術語，但這個職位 80% 決定成敗的核心能力（例如專案推進、數據拆解與跨部門溝通）其實完全可遷移。而且我面試前已經做過貴產業的競品與客群功課，進來能很快補齊知識差，同時帶來同業容易盲視的新解法。',
+              '我思考過這個問題：單純熟產業規矩只要一個月就能學，但「從零拆解問題、抗壓落地並拿出成果」的可遷移能力很難短期訓練。我過去在原產業已證明這套方法論有效；此外我針對貴公司產品實際走過一次用戶流程並整理了三點觀察，我能把外來的新視角轉化成團隊的差異化優勢。',
+              '「你說整理了對我們產品的三點觀察，直接說出你覺得我們現在做得最不好的一個地方！」'
+            ),
+            q(
+              'jg10', '🔥 必考', '怎麼看加班與抗壓', 'zh-TW',
+              '我們團隊在專案衝刺期偶爾需要加班趕進度，甚至下班後偶爾會收到急訊，你對加班的接受度如何？',
+              '別講「我最愛加班（顯得效率差）」也別講「6 點一到手機關機（直接出局）」！強調「重視效率優先＋關鍵衝刺願扛責」！',
+              '我不太喜歡加班耶，平常希望能準時下班顧生活品質，不過如果加班費給夠的話偶爾可以配合。',
+              /效率|優先級|衝刺|責任|提前|溝通|產出/,
+              '表達「平時靠高效率與提前規劃控時程，關鍵上線衝刺期願彈性配合扛責任」的成熟態度',
+              '我的原則是「把事情做好優先，而不是比誰待得晚」。平常我習慣提早把風險拆解完，在工時內高效率交付；但如果遇到產品大上線或緊急突發狀況，我完全願意彈性配合把戰局守住，事後再一起復盤優化流程減少無效加班。',
+              '我把工作看成「成果導向」而非「工時導向」：日常我會透過明確的優先級排程與提前對齊，確保八成以上工作在正常時間高品質完成；但面對季度大檔期或突發危機，我具備高度當責意識，一定會陪團隊衝過終點線。我也很好奇團隊目前衝刺期大概的頻率是多少？',
+              '「如果你已經規劃好週末出遊，週五晚上 8 點突然發生大客戶緊急狀況，你怎麼取捨？」'
+            ),
+            q(
+              'jg11', '⭐ 熱門', '同時面多家怎麼誠實回', 'zh-TW',
+              '你目前還有在面試其他公司嗎？進行到哪個階段？如果同時拿到 Offer 你怎麼選？',
+              '誠實說有在看 2–3 家相關領域（展現市場價值），但立刻拉回「貴公司是我的第一志願＋具體理由」！',
+              '有啊，我同時投了十幾家，目前拿到兩個 Offer 還在比薪水看誰開比較高我就去哪裡。',
+              /志願|首選|成長|團隊|產品|方向|舞台|含金量/,
+              '展現你有市場搶手度但不拿薪水威脅，清楚點出挑選 Offer 的三個專業標準並把貴公司放首位',
+              '有的，目前還有在聊兩家同領域的機會，其中一家正進入二面。不過我挑下一份工作最看重的是「專案含金量、主管風格與產品成長空間」，這三點貴公司都是我名單裡的第一志願，所以如果有好消息我會最優先考慮這裡。',
+              '我對這次轉職很認真，目前同步有兩家性質相近的機會在推進中，這樣能幫我更客觀確認市場定位。但我最終決定不會只看單一條件，而是看「團隊做事節奏、我能創造的實質影響力、以及長期發展舞台」。今天聊下來貴團隊完全切中我的核心期待，確實是我的首選。',
+              '「聽起來另一家已經快發 Offer 了，如果我們內部流程還需要兩週核薪，你等得了嗎？」'
+            ),
+            q(
+              'jg12', '💀 魔王題', '面對極端微觀管理主管', 'zh-TW',
+              '如果你進來後發現你的直屬主管管非常細、什麼事都要過目，甚至常推翻你辛辛苦苦做的提案，你會怎麼跟他共事？',
+              '展現高情商向上管理：把「管太細」解讀為「主管對品質標準高或缺乏安全感」，用「主動同步節點」換信任！',
+              '如果主管管太細我會覺得不被信任、壓力很大，可能會直接跟他反應請他給我多一點發揮空間。',
+              /同步|標準|早期|對齊|草案|向上|前置|節點/,
+              '點出具體解法：「提早在 20% 階段就拿大綱對齊標準 → 主動固定回報進度 → 用準時零出錯建立信任後自然放權」',
+              '主管管得細通常背後只有兩個原因：背的風險很大，或是還在建立對新人的信任。我不會覺得受挫，反而會在動手前先拿 20% 草案跟他對齊標準，並主動定期回報進度；當他發現我交出去的東西都能讓他放心時，通常很快就會開始授權了。',
+              '我很擅長「主動向上管理」：遇到高標準或管控細的主管，與其做完 100% 被全盤推翻，我會把確認節點大幅前置——先花 10 分鐘對齊目標與紅線，30% 時確認方向，並養成在主管開口問之前就主動同步進度與風險的習慣。用幾次零意外的交付累積信任資產後，自主空間自然就出來了。',
+              '「如果就算你前置對齊了，主管隔天還是突然改變心意全推翻，你怎麼調適情緒？」'
+            ),
+            q(
+              'jg13', '🔥 必考', '你怎麼看 AI 取代你的工作', 'zh-TW',
+              '現在 AI 進步這麼快，你覺得你應徵的這個職位三年後會被 AI 取代嗎？你平常怎麼用 AI 幫自己提效？',
+              '絕不說「AI 沒辦法取代人的溫度（太空泛）」！具體講「把 60% 重複執行交給 AI，我負責定義問題與為商業結果負責」！',
+              '我覺得 AI 還是取代不了人類的創意跟溫度啦，我平常偶爾會用它查資料跟寫信，應該不用太擔心。',
+              /流程|省下|判斷|定義|驗證|自動化|產出/,
+              '舉出 1 個你實際用 AI 提效的工作流案例＋明確說出「AI 做初稿、我扛商業決策與品質驗收」',
+              '我認為會被淘汰的不是這個職位，而是「只做重複執行、不用 AI 的人」。我平常已經把資料彙整、初稿整理和競品摘要交給 AI 加速，每週幫自己省下至少 4–5 小時，把時間拿來做真正需要商業判斷、跨部門談判和為最終結果負責的事。',
+              '我覺得未來三年不會是 AI 取代人，而是「會駕馭 AI 工作流的人取代傳統做法」。我自己的原則是讓 AI 扛下 70% 的資料整理、模板初稿與多方案發想，我自己專注在最難被替代的三件事：拆解模糊商業問題、串聯跨部門共識、以及嚴格查核產出並對最終指標負責。',
+              '「講一個具體例子：你上次用 AI 協助工作時，它出過什麼錯？你是怎麼抓出來的？」'
+            ),
+            q(
+              'jg14', '⭐ 熱門', '被問到完全不會的專業題', 'zh-TW',
+              '（模擬現場突襲）如果等一下技術／專業主管問了一個你完全沒聽過的專有名詞或工具，你現場會怎麼反應？',
+              '絕對不要硬掰裝懂！用「誠實承認未知 → 連結相似經驗推論 → 說明你怎麼在 24 小時內查證補齊」直接反加分！',
+              '我會先試著猜猜看大概的意思盡量講一點東西出來，不要冷場讓面試官覺得我什麼都不會。',
+              /誠實|不裝懂|類似|邏輯|查證|拆解|補齊/,
+              '示範「不硬掰、先坦白沒用過 → 用相近底層原理推演 → 展現快速查證落地能力」的真實應對',
+              '我絕對不會現場硬掰裝懂，因為專業主管一眼就能看穿。我會坦白說「這個特定工具我目前還沒實際操作過」，接著立刻補充我用過的類似概念工具與我的推論邏輯，並說明如果進來需要用到，我會用什麼方式在兩天內上手驗證。',
+              '面對未知領域我堅持三步原則：第一，大方誠實承認目前沒接觸過該特定名詞，絕不浪費面試官時間硬掰；第二，展現底層遷移能力，說明我熟悉哪個相近概念並嘗試從第一性原理推估它的作用；第三，請教主管該工具在團隊裡的應用場景，面試後立刻查資料並寫在感謝信裡補充，把失分變加分！',
+              '「好，那如果主管回你『沒用過這工具可能上手會太慢』，你怎麼當場說服他？」'
+            ),
+            q(
+              'jg15', '⭐ 熱門', '從大公司跳小公司／或小跳大', 'zh-TW',
+              '你原本待的公司規模跟我們很不一樣，你不怕進來後不適應我們這裡的節奏或制度嗎？',
+              '大跳小強調「願意捲袖子從 0 到 1 扛全責」；小跳大強調「渴望把實戰野戰力升級成規模化系統影響力」！',
+              '我覺得大公司小公司各有優缺點啦，我都還蠻能適應的，反正進去跟著大家做就好。',
+              /資源|落地|制度|彈性|影響力|調整|規模/,
+              '點出你清楚兩邊真實落差（資源多寡 vs 決策速度），並拿出你曾經適應變化的具體實例！',
+              '我很清楚兩邊最大的差別在於「資源分工」跟「決策速度」。我過去不只習慣在既定流程裡做事，也很喜歡自己捲起袖子找解法把事情推落地。我已經做好心理準備，很期待把過去學到的好方法帶進來，同時享受這裡更直接的成就感。',
+              '這點我在投遞前認真評估過：大組織強在系統與資源，小團隊強在決策快、每人影響力直接可見。我過去既有跨部門照章協作的紀律，也有在資源有限下靠自己拼出 MVP 的經驗；這兩種肌肉我都練過，所以我來這裡不是為了逃避原環境，而是主動選擇現階段最適合我發揮的舞台。',
+              '「講一次你在完全沒有 SOP、沒有人教的情況下，怎麼把一件全新任務做出來的經驗？」'
+            ),
+            q(
+              'jg16', '⭐ 熱門', '你最大的優勢與盲點組合', 'zh-TW',
+              '如果你前一位主管現在坐在我旁邊，他會用哪一句話誇獎你？又會吐槽你哪一個改進空間？',
+              '優點要有「第三方證據感（別人最常找你救火的事）」；缺點要真實無害＋已經有具體解法！',
+              '他應該會誇我人很好、交辦的事都會做完；缺點的話可能是我太容易緊張、有時候會想太多。',
+              /具體|數據|救火|細節|修正|節奏|提前|穩定度|盲點|同步/,
+              '用具體行為取代「人很好／想太多」：優點＝解決什麼難題；盲點＝真實小習慣＋你現在怎麼克制它',
+              '前主管最常誇我的是「交給你的事不用一直盯，最後都會穩穩落地」，尤其跨部門最卡的案子常找我收尾。至於他吐槽我的點，是前期我太愛自己先把細節做到 100 分才回報，現在我已經改成 24 小時內先丟初版對齊，溝通快了很多。',
+              '如果問我前主管，他應該會說我的強項是「把混亂專案拉回正軌的執行穩定度」，先前兩個瀕臨延期的專案都是交給我重排節點才準時收尾。他提醒過我最大的盲點則是「太習慣自己扛、不太敢提早求援」，這一年我刻意練習在卡關超過 4 小時就帶著兩個選項主動同步，團隊合作順暢非常多。',
+              '「既然前主管這麼信任你，當初你提離職的時候他沒有極力挽留嗎？」'
+            ),
+            q(
+              'jg17', '⭐ 熱門', '3 到 5 年職涯規劃', 'zh-TW',
+              '你對自己未來 3 到 5 年的職涯規劃是什麼？會想走管理職還是專業深耕路線？',
+              '把你的 3 年規劃跟「這家公司未來 3 年的業務需要」綁在一起，別說「我想存錢去創業／出國唸書」！',
+              '其實現在變化這麼快我還沒想那麼遠，可能先存點錢，以後有機會的話想自己接案或創業吧。',
+              /第一年|三年|深耕|影響力|團隊|專精|貢獻/,
+              '分成「第 1 年站穩產出 → 第 2–3 年扛關鍵專案／帶新人 → 長期依團隊需求深耕或管理」',
+              '我把未來 3–5 年切得很務實：第 1 年全力把這個職位的核心指標做到團隊前段；第 2–3 年希望能主導更複雜的跨部門專案並把經驗複製給新人；長期而言無論是走資深專家還是帶小團隊，我都希望能留在有成長空間的舞台一起把餅做大。',
+              '我的規劃是「先做深、再做廣」：短期 1 年內快速成為團隊最可靠的即戰力，把核心業務指標拉起來；中期 2–3 年從單點執行進階到系統規劃，能獨立扛下整條產品線或輔導新進夥伴；長期 5 年則視團隊擴張需求，不論擔任資深技術／專業架構角色或管理職，目標都是成為公司能解決關鍵難題的核心戰力。',
+              '「如果這職位三年內都沒有管理職缺開出來，只能一直深耕專業執行，你能接受嗎？」'
+            ),
+            q(
+              'jg18', '💀 魔王題', '被質疑太貴或資歷過高', 'zh-TW',
+              '老實說你的資歷跟期望薪資對這個職位來說有點偏高，我們擔心你進來大材小用、做沒多久就覺得無聊，你怎麼看？',
+              '消除主管兩大恐懼（①怕你留不久、②怕你眼高手低叫不動），把「資歷高」轉成「幫團隊省下試錯成本」！',
+              '不會啦我不會大材小用，如果薪水真的超出預算的話我可以再降一點沒關係，我很喜歡你們公司。',
+              /試錯|縮短|落地|動手|產值|成本|價值/,
+              '不要立刻降價求全！強調「我喜歡親自動手落地＋能幫團隊少走半年冤枉路，整體投資報酬率反而更高」',
+              '我很能理解您的考量。我並不覺得大材小用，因為我本身就是喜歡親自動手把事情做出成果的人，不會只停在紙上談兵。對團隊來說，找一個進來免摸索、能幫團隊避開前人踩過的坑的人，反而能大幅省下試錯跟管理成本。',
+              '謝謝您坦誠提出這個顧慮！我從兩個角度回應：第一，我非常享受一線實戰，並不排斥從基礎把系統打穩；第二，表面上我的薪資比初階人選高一點，但我能把原本需要半年磨合試錯的專案縮短到兩個月見效，還能把有效 SOP 留下來拉高整體團隊戰力——以 ROI 來看，其實對公司是最划算的投資。',
+              '「如果進來後發現你的直屬主管年紀比你小、經驗比你少，你心裡真的能配合他的決策嗎？」'
+            ),
+            q(
+              'jg19', '⭐ 熱門', '幫公司省錢或賺錢代表作', 'zh-TW',
+              '如果只能挑一個你職涯到目前為止「最幫公司賺錢或省下最大成本」的戰績，請用 45 秒講給我聽！',
+              '套用黃金公式：原本痛點燒多少錢／時間 → 你做了什麼具體改動 → 最後省下或賺回多少量化成果！',
+              '我平常在公司都很省著花預算、也會幫忙比價找便宜廠商，幫部門省了不少雜費，主管都很稱讚我。',
+              /\d+\s*(%|％|萬|千|小時|天|倍)|成本|營收|轉換|效率|流程/,
+              '給出「原本花多少 → 具體做了哪個系統性優化 → 最後量化幫公司多賺或省下多少」',
+              '前公司原本每週要花 12 小時人工整理跨平台訂單報表還常出錯。我主動研究自動化串接，花一週重新設計資料表與檢核流程，上線後把每週工時壓到 1 小時內、錯誤率歸零，等於一年幫團隊省下超過 500 小時人力成本。',
+              '我最有成就感的戰績是重整客戶續約流程：當時發現舊客到期前常因沒人追蹤默默流失，於是我拉出過去 6 個月流失名單，建立「到期前 30 天自動提醒＋痛點回訪話術」。跑完一季後，續約率從 62% 拉升到 79%，在完全沒加廣告費的情況下直接替公司多留住近百萬年營收。',
+              '「這個專案你推動的過程中，有沒有人反對覺得原本做法好好的幹嘛改？你怎麼推過去的？」'
+            ),
+            q(
+              'jg20', '🔥 必考', '結尾反問面試官拿分術', 'zh-TW',
+              '我們今天差不多問到這裡，最後換你——你有沒有什麼問題想問我們公司或這個團隊的？',
+              '千萬別說「沒有問題」或只問「幾點下班／有沒有免費零食」！問「前 90 天成功定義」或「團隊目前最急痛點」，直接把面試變專業對談！',
+              '沒有耶，剛才您介紹得很詳細了！對了想請問一下貴公司平常有補助停車費跟下午茶嗎？',
+              /90|三個月|成功|痛點|挑戰|期待|目標|指標/,
+              '提問聚焦在「怎麼幫團隊成功」：問前 90 天期待成果、目前最大瓶頸、或團隊高績效者的特質！',
+              '謝謝您！我有兩個問題很想請教：第一，如果我順利加入，前 90 天內做出什麼具體成果，會讓您覺得「錄取這個人真是太對了」？第二，目前這個團隊這一季最想突破的關鍵瓶頸是什麼？',
+              '非常感謝今天的交流，我想請教兩個幫助我更快上手的問題：第一，針對這個職位，您期待新人前 3 個月優先解決哪一個最痛的業務卡點？第二，過去在您團隊表現最出色、成長最快的夥伴，通常具備哪一項最關鍵的做事習慣？',
+              '「你問得很好——那聽完我剛剛說的團隊瓶頸，如果明天你來報到，你第一步會怎麼解？」'
             )
           ]
         },
@@ -346,14 +500,14 @@
       icon: '🌐',
       name: '外商英文面試／商務口說',
       shortName: '外商英文口說',
-      badge: '2 大情境・12 題',
-      desc: '全英文考官語音＋英文麥克風辨識！練外商行為面試（STAR）與職場英文臨場表達',
+      badge: '2 大情境・14 題',
+      desc: '全英文考官語音＋英文麥克風辨識！練外商行為面試（STAR 8題）與職場商務英語（6題）',
       jdPlaceholder: '(Optional) Paste English JD, e.g., APAC cross-functional teamwork, KPI presentations...',
       resumePlaceholder: '(Optional) Your achievements, e.g., 3 years in e-commerce ops; cut errors by 25%...',
       tracks: [
         {
           id: 'en_behavior',
-          label: '🏢 外商面試 STAR (6題)',
+          label: '🏢 外商面試 STAR (8題)',
           role: 'Global Operations / PM',
           jd: 'Cross-functional APAC collaboration, ownership under ambiguity, clear English communication.',
           resume: '3 years in Taiwan e-commerce operations; reduced fulfillment errors by 25%.',
@@ -423,6 +577,28 @@
               'Thank you! I have two quick questions: First, looking 90 days ahead, what concrete outcome would make you feel hiring me was a clear home run? Second, what is the biggest operational bottleneck your team is trying to solve this quarter?',
               'Yes, I would love to ask two things: First, if I step into this role next month, what specific metric or project milestone in the first 90 days would define top-tier performance? Second, how does this team typically collaborate with regional stakeholders when priorities shift mid-quarter?',
               '"Good question—and based on what I just shared about our bottleneck, how would you tackle week one?"'
+            ),
+            q(
+              'eb7', '💀 魔王題', '英文談真實失敗與復盤', 'en-US',
+              'Tell me about a time you failed to hit a goal or made a serious mistake at work. How did you recover?',
+              'Own the mistake in 1 sentence, then spend 70% on immediate containment + the permanent guardrail you built!',
+              'Actually I am very careful so I rarely make big mistakes. Once I sent an email late because my coworker forgot to send me data.',
+              /own|owned|guardrail|checklist|prevent|recover|transparent|fix|flagged/i,
+              'Never blame coworkers! Own the miss, explain how you contained damage fast, and name the system preventing repeats',
+              'Earlier in my career, I missed a subtle regional pricing rule before a campaign launch, which threatened our margin. I flagged my manager within 15 minutes with a concrete fix, paused the affected SKU in under an hour, and built a mandatory pre-launch checklist. Across the next twelve launches, we had zero pricing errors.',
+              'Situation: During a major quarterly launch, I relied on verbal sign-off for a data import and missed a formatting mismatch. Action: Rather than hiding it, I owned the error immediately, escalated transparently with two rollback options, and worked with engineering to ship a clean patch before peak traffic. Result: We protected 98% of launch revenue, and the automated validation checklist I introduced cut team rework in half.',
+              '"Looking back, what was the single hardest part of owning that mistake in front of leadership?"'
+            ),
+            q(
+              'eb8', '🔥 必考', '英文談多重急件排程', 'en-US',
+              'Imagine three senior stakeholders all ping you at once with "urgent" requests due Friday. How do you prioritize in English?',
+              'Show calm executive structure: Assess business impact → Clarify real deadlines → Communicate explicit trade-offs!',
+              'I will try my best to work faster and stay late every night to finish all three so nobody gets unhappy.',
+              /impact|trade-off|deadline|align|urgent|matrix|communicat|priorit/i,
+              'Avoid burning out trying to do all three blindly—rank by business impact, confirm true cutoffs, and align trade-offs transparently',
+              'I never default to just working overnight on all three. First, I clarify the real business impact and hard cutoff behind each request—often one "urgent" ask can wait 48 hours. Second, I rank by revenue or customer risk, lock the top priority, and transparently align the trade-offs with all three stakeholders right away.',
+              'When everything is labeled urgent, clarity beats panic. Step one: spend ten minutes validating the true external deadline and business impact of each ask. Step two: sequence them by highest leverage and unblock any quick five-minute dependencies. Step three: send one concise status note laying out the delivery order and trade-offs—giving stakeholders a chance to re-prioritize before any deadline slips.',
+              '"What if two vice presidents still disagree on whose task is #1—how do you break the tie?"'
             )
           ]
         },
@@ -672,14 +848,14 @@
       icon: '📝',
       name: '台灣證照／國考／英語口說題庫',
       shortName: '考試證照衝刺',
-      badge: '3 大考科・18 題',
-      desc: '完全分科不混題！含多益雅思風口說（英文語音）、公職國營口試、台灣駕照路權法規',
+      badge: '3 大考科・36 題',
+      desc: '完全分科不混題！含多益口說（12題全英文）、公職國營（12題）、台灣駕照路權（12題）',
       jdPlaceholder: '（選填）想加強的考科弱點或距離考試天數...',
       resumePlaceholder: '（選填）你的目標分數，例如：多益口說衝 160、公職口試 85 分、駕照一次過...',
       tracks: [
         {
           id: 'ex_toeic',
-          label: '🗣️ 英語口說衝刺 (6題)',
+          label: '🗣️ 英語口說衝刺 (12題)',
           role: '多益／雅思風格英語口說（原創模擬）',
           jd: '原創高頻英語口說模擬題：觀點題（60秒）、職場建議題、生活情境回應（全英文語音辨識）。',
           resume: '目標提升英文口說流暢度、結構完整度與精準商務用字。',
@@ -689,7 +865,7 @@
               'Do you agree or disagree that companies should allow employees to work remotely at least two days a week? Give two clear reasons.',
               '套用 PREP：立場（1句）→ First（效率）→ Second（留才）→ 1 個具體例子！',
               'I think remote work is good because I do not like traffic jam. Also I can sleep more at home. Thank you.',
-              /first|second|productivity|commut|focus|retain|talent|example|hybrid/i,
+              /productivity|commut|focus|retain|talent|hybrid|output/i,
               'Use clear signposts ("First... Second... For example...") and workplace value instead of "sleep more"',
               'I strongly agree that companies should offer at least two remote days a week. First, it cuts exhausting commuting time and gives people quiet focus blocks for deep work. Second, flexible hybrid schedules help firms attract and retain top talent. In my experience, working from home twice a week actually raised my weekly output.',
               'I firmly support allowing at least two remote workdays per week for two core reasons. First, higher productivity: cutting two hours of daily commuting frees up uninterrupted focus time for complex tasks. Second, stronger retention: flexible hybrid policies significantly reduce turnover without inflating payroll costs. With clear KPIs and core collaboration hours, hybrid work creates a measurable win-win.',
@@ -749,12 +925,78 @@
               'First, I would stay calm and transparently let the client know we hit a quick tech glitch while opening my cloud backup on a colleague’s laptop or tablet. If no screen works, I would pivot immediately to a crisp whiteboard walkthrough of our three core recommendations and email the polished deck right after the meeting.',
               'Hardware glitches happen—what clients judge is composure. Step one: immediately pull the cloud backup from Google Drive on a spare device or phone. Step two: if projection fails completely, I turn it into an engaging executive conversation using a whiteboard to walk through our three key numbers, keeping full momentum, and deliver the full deck to their inbox within ten minutes.',
               '"How would you adjust your preparation checklist before future presentations so that never happens again?"'
+            ),
+            q(
+              'et7', '🔥 必考', '情境建議：給焦慮新人打氣', 'en-US',
+              'A new teammate feels overwhelmed in their first month and worries they are falling behind. What two practical tips would you share in 45 seconds?',
+              'Empathize briefly → Give 2 concrete habits (ask clarifying questions early + focus on top 2 weekly priorities)!',
+              'Do not worry, everyone is busy at first. Just work harder and you will get used to it soon.',
+              /normal|priorit|question|small win|feedback|mentor|clarify|step/i,
+              'Combine warm empathy with 2 actionable onboarding habits instead of vague "work harder"',
+              'First, I would reassure them that feeling overwhelmed in month one is completely normal—nobody expects perfection on day thirty. Second, I would suggest two habits: align with your manager every Monday on just the top two priorities, and ask clarifying questions within 30 minutes whenever you get stuck instead of struggling silently.',
+              'I would start by normalizing the learning curve—every strong performer felt lost in week three. Then I would share two practical anchors: First, shrink the noise by confirming your top two deliverables with your manager each week so you celebrate real small wins. Second, adopt a 20-minute rule: research a blocker for twenty minutes, then bring two crisp questions to a teammate. That builds trust way faster than working in silence.',
+              '"What if the new teammate says their manager is too busy to meet every Monday—what alternative would you suggest?"'
+            ),
+            q(
+              'et8', '⭐ 熱門', '觀點比較：網購 vs 實體逛街', 'en-US',
+              'Do you prefer shopping online or visiting physical stores? Compare both and explain your choice with specific examples.',
+              'State clear preference → Give 2 contrasting reasons (convenience/price comparison vs tactile quality/experience) + 1 real example!',
+              'I like online shopping because it is cheap and fast. Physical stores are too crowded and tiring.',
+              /compare|convenien|review|quality|fit|example|whereas|hybrid/i,
+              'Balance clear stance with sharp comparison vocabulary ("whereas / on the other hand") and a concrete example',
+              'Overall I prefer online shopping for everyday essentials because comparing prices and reading verified reviews takes seconds—plus doorstep delivery saves hours each week. However, for shoes or formal jackets, I still visit physical stores to check fit and fabric quality firsthand. Combining both gives me the best of speed and certainty.',
+              'I lean strongly toward online shopping for roughly 80% of my purchases, mainly for transparent price comparison and time savings. For example, reordering household items or tech accessories takes two minutes online versus an hour in traffic. That said, physical stores still win for high-ticket items where fit, texture, and immediate expert advice matter—so I treat retail as an experience and e-commerce as efficiency.',
+              '"With instant delivery growing so fast, what do you think traditional brick-and-mortar malls must do to survive?"'
+            ),
+            q(
+              'et9', '💀 魔王題', '圖表口說：解讀團隊業績趨勢', 'en-US',
+              'Imagine a chart showing online sales jumped 40% in Q4 while in-store traffic dropped 15%. Summarize the trend and propose one next step in 45 seconds.',
+              'Headline trend (1 sentence) → Likely driver → 1 concrete business action!',
+              'Online sales went up forty percent and store went down fifteen percent. Maybe we should do more online.',
+              /trend|shift|channel|driver|recommend|invest|bundle|pickup/i,
+              'Interpret WHY the shift happened and recommend 1 concrete omnichannel action (e.g., buy-online-pickup-in-store)',
+              'The headline trend is a clear customer shift toward digital convenience: online revenue surged 40% in Q4, offsetting a 15% dip in physical foot traffic. Rather than abandoning our stores, I recommend launching a "buy online, pick up in-store" perk with a small in-store coupon—turning online momentum back into retail cross-selling.',
+              'This chart highlights a classic channel migration: digital demand accelerated by 40% while traditional foot traffic declined 15% over the same quarter. To capture the full upside, we should shift 20% of ad spend toward our highest-converting online categories while repurposing physical locations as fast pickup and experience hubs, boosting both margins and repeat visits.',
+              '"What additional piece of data would you ask the analytics team for before cutting physical store hours?"'
+            ),
+            q(
+              'et10', '🔥 必考', '客服危機：飯店／服務客訴處理', 'en-US',
+              'You work at a boutique hotel front desk. A guest arrives tired at midnight, and their booked room type is accidentally unavailable. Handle it smoothly in English!',
+              'Apologize sincerely → Offer an immediate upgrade/alternative + tangible goodwill perk (free breakfast/voucher) → Confirm comfort!',
+              'Sorry, our system had an error so your room is full. You can only stay in a smaller room tonight.',
+              /apolog|upgrade|complimentary|breakfast|comfort|immediately|voucher|tomorrow/i,
+              'Own the error warmly, provide the best available room + complimentary perk immediately, and ensure a seamless fix tomorrow',
+              'I sincerely apologize for this mix-up—especially after a long journey at midnight. To make this right immediately, I have arranged our quietest available suite at no extra charge tonight, along with complimentary breakfast for your stay. Let me escort you up right away, and if you prefer your original layout tomorrow, we will handle the move effortlessly.',
+              'I am truly sorry for this inconvenience—arriving late at midnight, the last thing you need is a room issue. Here is what I have ready for you right now: first, we are upgrading you to our deluxe corner room tonight at zero extra cost; second, your breakfast and late checkout are completely on us. May I help carry your luggage up so you can rest right away?',
+              '"What if the hotel is 100% sold out with zero spare rooms anywhere in the building—what is your exact fallback plan?"'
+            ),
+            q(
+              'et11', '⭐ 熱門', '介紹一個你每天用的效率工具', 'en-US',
+              'Describe one digital app or tool you use every week that saves you significant time. Explain how it works and why you recommend it.',
+              'Name the tool → Describe the specific pain before → Explain 2 ways you use it → Quantify time saved!',
+              'I use LINE and Google every day because they are very convenient for chatting with friends and searching things.',
+              /save|workflow|organize|automate|before|hours|recommend|habit/i,
+              'Pick a specific productivity workflow and quantify how many hours or headaches it saves each week',
+              'One tool I rely on every week is Notion to organize both work tasks and personal goals in one searchable workspace. Before using it, my notes were scattered across sticky papers and chat threads. Now I keep reusable checklists and meeting templates there, which easily saves me three hours every week and keeps zero deadlines slipping.',
+              'My go-to productivity tool is a calendar time-blocking workflow paired with voice notes. Previously, context switching between messages and half-finished tasks drained half my afternoon. Now I capture rough ideas by voice during my commute and batch similar tasks into 60-minute focus blocks—cutting daily rework and saving roughly five hours every single week.',
+              '"If that app suddenly shut down tomorrow, how easily could you migrate all your data to another platform?"'
+            ),
+            q(
+              'et12', '⭐ 熱門', '職場提案：有限預算辦團隊聚會', 'en-US',
+              'Your company gives you a modest budget of NT$500 per person to plan a team-building event for 15 colleagues with mixed ages. Pitch your idea in 45 seconds!',
+              'Respect the NT$500 budget → Make it inclusive for introverts & all ages → Highlight why it builds real bonding!',
+              'Let us go to KTV or drink beer together because it is fun and everyone likes singing.',
+              /inclusive|hands-on|workshop|board-game|vegetarian|dietary|mixer|bonding|icebreaker/i,
+              'Design an inclusive, budget-friendly activity (e.g., cooking/board-game afternoon tea) that works for all ages and introverts',
+              'With NT$500 per person for fifteen diverse teammates, I propose a relaxed board-game and gourmet afternoon tea mixer right near the office. Unlike late-night drinking, it fits every age group and lets quieter colleagues bond naturally over cooperative games. We can allocate NT$300 for curated snacks with vegetarian options and NT$200 for venue and small fun prizes.',
+              'To maximize bonding within NT$500 per head, inclusivity is key. I pitch a 2-hour hands-on DIY bubble-tea or pizza-making workshop during Friday afternoon work hours so parents do not lose family evenings. Roughly NT$350 covers ingredients and dietary-friendly snacks, and NT$150 covers team mini-challenges—giving mixed-age colleagues an easy, memorable icebreaker under budget.',
+              '"What if three teammates say they prefer just receiving NT$500 cash instead of attending any event?"'
             )
           ]
         },
         {
           id: 'ex_civil',
-          label: '🏛️ 公職／國營口試 (6題)',
+          label: '🏛️ 公職／國營口試 (12題)',
           role: '台灣公職／國營事業複試口試',
           jd: '依法行政、為民服務同理心、危機公關、廉政倫理與跨局處協作（100% 原創公務情境）。',
           resume: '筆試通過，衝刺複試口試 85 分以上。',
@@ -824,12 +1066,78 @@
               '資安跟個資一定是第一條紅線！含有民眾姓名、身分證或內部機密的公文，絕對不能貼到外部公開 AI。但在合規前提下，我們可以用去識別化的方式整理公開法規 FAQ、撰寫衛教或活動宣導初稿，並且最後一定由承辦人逐字查核法條正確性。',
               '推動公部門數位減負必須「資安優先、人機協作」：第一，嚴格遵守個資法與機關資安規範，絕不將含個資或密等文件輸入未授權外部模型；第二，鎖定「去識別化高重複工作」切入，例如整理公開新聞稿、建立民眾常見問答知識庫或彙整法規條文比對；第三，落實「AI 擬稿、公務員查核負責」機制，才能兼顧效率與零資安風險。',
               '「如果同仁為了省事私下把民眾個資貼進免費 AI 工具被你發現，你會怎麼處理？」'
+            ),
+            q(
+              'ecv7', '💀 魔王題', '新政策上路遭網民炎上', 'zh-TW',
+              '你負責的新便民政策剛上線，因為系統操作不直覺，PTT 跟 Threads 突然湧現大量負評罵政府擾民，長官要你今天提出危機處理方案！',
+              '黃金 4 步：不硬拗刪除留言 → 快速盤點 3 大痛點 → 公開承認並發白話圖卡懶人包 → 公布改善時程表！',
+              '網民本來就愛罵，我們規定都寫在官網公告裡了，請公關室發個新聞稿澄清請大家看清楚說明就好。',
+              /傾聽|圖卡|懶人包|時程|系統|修正|透明|痛點/,
+              '展現現代公關素養：「蒐集真實卡點 → 誠懇回應不刪評 → 立刻出白話教學圖卡＋公布修復時間表」',
+              '面對網路炎上千萬不能發官腔澄清文硬拗。第一步，先花 1 小時彙整網友最常卡住的前三大操作痛點；第二步，請資訊單位評估最快修復時程；第三步，今天先發一張一看就懂的白話教學圖卡，誠懇感謝民眾回饋並公開改善進度表，把危機轉成展現效率的機會。',
+              '公部門危機公關的核心是「快、誠、解」：首先絕不刪評或指責民眾沒看公告，立即成立跨科彙整輿情，把情緒性批評與真實系統 Bug 分開；其次 4 小時內產出高可讀性圖解懶人包與客服 Q&A，解決當下燃眉之急；最後協調廠商排定明確修復上線日並主動對外公告，用透明行動贏回信任。',
+              '「如果這系統外包廠商說修改介面需要追加預算、最快下個月才能改，這中間一個月怎麼撐過去？」'
+            ),
+            q(
+              'ecv8', '🔥 必考', '年度預算被砍一半怎麼排', 'zh-TW',
+              '立法院或上級突然刪減你業務單位 40% 的年度預算，但服務民眾的項目不能停擺，你怎麼重新分配資源？',
+              '守住「法定必辦＋安全弱勢核心業務」→ 停辦低效益煙火式宣導 → 用數位化與跨機關共享降本！',
+              '預算被砍就只好每個項目都平均打六折，如果品質變差或停辦，民眾抱怨再跟他們說是預算不夠。',
+              /優先|核心|弱勢|安全|數位|效益|整合|跨機關/,
+              '切忌「齊頭式全部打六折」！按「民生安全＞法定弱勢＞一般宣導」排優先級，砍掉虛華項目保住底線',
+              '絕不能所有業務齊頭式打六折，那樣會讓每件事都做不好。我會先做「影響盤點」：涉及公共安全、弱勢補助與法定必辦項目 100% 優先保留；接著把效益低的實體印製與煙火活動轉為低成本數位宣導，並主動找友軍科室合併採購共享資源，讓有限公帑花在刀口上。',
+              '面對預算緊縮我採「零基檢視、保底提效」三原則：第一，守住紅線——攸關安全防護與弱勢權益的剛性服務絕不縮水；第二，砍低效支出——檢討過去流於形式的紙本印刷與一次性活動，改以數位自動化與社群溝通替代；第三，橫向整合——跨局處共用場地與宣導資源，並把數據評估呈報長官作為未來爭取預算的依據。',
+              '「如果被砍掉的剛好是某個地方團體行之有年的補助活動，他們跑來抗議你怎麼溝通？」'
+            ),
+            q(
+              'ecv9', '🔥 必考', '高齡長輩數位落差服務', 'zh-TW',
+              '機關全面推行線上申辦無紙化，但很多阿公阿嬤不會用手機註冊，在現場急得快哭出來，你要怎麼兼顧數位政策與長輩權益？',
+              '堅守「數位優先但不排除實體」！提供現場愛心櫃檯代填、大字體紙本指引、志工陪辦，不讓長輩被制度拋下！',
+              '現在上面規定要推無紙化衝線上使用率，我會請長輩回家叫兒子孫子幫忙用手機申請再來。',
+              /實體|志工|代填|雙軌|同理|大字|無障礙|引導/,
+              '核心概念是「雙軌並行＋現場友善協助（志工引導／保留愛心櫃檯）」，數位化是為了便民不是刁民！',
+              '數位化的本質是便民，絕不能變成刁難長輩的高牆。現場我會先安撫長輩別急，直接帶到高齡友善櫃檯由同仁或志工一對一協助操作或代為鍵入；同時在制度面建議保留「實體紙本＋線上雙軌」與超清楚大字版圖解，讓數位跟溫暖並行。',
+              '我認為優質公共服務必須做到「數位加速、實體兜底」：第一，現場立刻啟動溫暖接手，由櫃檯或培訓志工協助長輩一步步完成登錄，絕不一句「叫家人幫你用」就打發；第二，優化工具，建議線上系統增加大字體、語音提示與簡易身分驗證；第三，定期與里長、社區關懷據點合作巡迴教學，真正消弭數位落差。',
+              '「但如果上級長官只看『線上申辦達成率 KPI』，怪你幫民眾走紙本拉低分數怎麼辦？」'
+            ),
+            q(
+              'ecv10', '⭐ 熱門', '外包廠商施工／交付延宕', 'zh-TW',
+              '你承辦的公共工程或系統外包案，廠商眼看下週到期卻只做了一半、還開口求情說最近缺工希望能通融展延不罰款，你怎麼處理？',
+              '一切「依採購契約與客觀佐證辦理」：不可抗力需提書面證明審核；非不可抗力則依約計罰逾期違約金＋催告趕工！',
+              '最近台灣確實大缺工廠商也很辛苦，只要他們答應下個月一定交出來，我就先口頭通融展延免得鬧翻。',
+              /契約|書面|佐證|不可抗力|違約金|查核|催告|依法/,
+              '點出政府採購鐵則：「絕不口頭通融！須依契約檢視是否屬不可抗力書面事證，否則必依約計罰並要求趕工計畫」',
+              '政府採購案絕對不能口頭通融，否則會觸犯圖利紅線！我會先正式發函催告，要求廠商在 3 天內提交具體趕工計畫與里程碑；至於申請展延免罰，必須完全依契約規定檢附客觀不可抗力證明文件送審，若屬廠商自身管理疏失，就必須依法計罰逾期違約金。',
+              '處理履約延宕必守「依約行政、證據保全、確保交付」三原則：第一，即刻召開履約檢討會並作成書面紀錄，盤點剩餘工項與關鍵瓶頸；第二，嚴格區分延誤原因——非屬契約明定之不可抗力或機關責任者，絕不私下免除逾期違約金，以維法紀與公平；第三，啟動每週查核機制，同時預先評估備援方案以防廠商惡意解約影響民眾權益。',
+              '「如果廠商威脅說『你們要罰款我就直接擺爛不做了』，這爛攤子你怎麼收尾？」'
+            ),
+            q(
+              'ecv11', '⭐ 熱門', '發現資深同仁怠惰或違規', 'zh-TW',
+              '剛報到不久，發現旁邊一位資深學長經常把緊急案件壓著不處理、甚至私下叫民眾補一堆不必要的證明，你會管還是裝沒看到？',
+              '不當場起衝突也不當冷漠共犯！先確認法規是否真有誤差 → 委婉請教／主動分擔或透過標準化表單改善 → 涉及重大違法損害民眾權益則依體制呈報主管！',
+              '他是資深學長我只是新人，多一事不如少一事，只要別影響到我自己的案子我就裝作沒看到。',
+              /民眾權益|法規|溝通|標準|主管|委婉|確認|程序/,
+              '區分「習慣差異」與「損害民眾權益／違法紅線」：先客觀確認法規、友善溝通，觸及違法底線必循正當管道反映',
+              '我會先冷靜區分狀況，不直接指責衝突也不當冷漠共犯。第一步先自己核對最新法規，確認不是我看錯舊規定；如果只是作業習慣陳舊，我會用請教的口氣順便提供精簡後的標準清單給大家共用；但若明顯故意刁難民眾或涉及違法怠職，為了守住機關聲譽與民眾權益，我會私下客觀整理事實向主管反映。',
+              '面對資深同仁不當作為需要「智慧溝通＋堅守公義」：首先查證法條依據確保客觀無誤；若屬認知落差或資訊未更新，以「剛整理好最新便民檢核表想請教前輩」的柔和方式導入正確標準，給足面子也改善流程；但若確認屬惡意拖延甚至涉及索賄違法，公務員以維護公共利益為天職，必保留事實紀錄循體制密報主管或政風處理。',
+              '「如果你向主管反映後，主管私下跟那個資深學長交情很好、反而要你別多管閒事怎麼辦？」'
+            ),
+            q(
+              'ecv12', '⭐ 熱門', '對台灣少子化或淨零政策看法', 'zh-TW',
+              '請以未來公職／國營人員的視角，談談你對台灣「超高齡少子化」或「2050 淨零轉型」的觀察，第一線人員能做什麼貢獻？',
+              '切忌背新聞社論或罵政治！用「宏觀趨勢（1句）→ 務實挑戰 → 第一線落實的 2 個具體做法」展現政策落地力！',
+              '我覺得少子化是因為房價太高、薪水太低，政府應該多發一點生育津貼就能解決這個問題。',
+              /結構|跨部會|配套|落實|效率|第一線|溝通|長期/,
+              '避開單一撒幣思維，展現對「配套整合＋第一線確實宣導落地＋反饋民眾真實數據」的務實公務格局',
+              '以超高齡少子化為例，這不是單一發津貼就能解決的，而是托育便利性、職場彈性與長照支援的整體結構問題。身為第一線人員，我最務實的貢獻有二：第一，把複雜的補助與長照申請流程變簡單透明，讓看得到的人真的用得到；第二，系統性蒐集民眾現場卡點數據回饋給政策端，讓方案越修越貼地氣。',
+              '無論超高齡社會或 2050 淨零轉型，都是橫跨數十年的結構轉型，單靠單一補助或口號難以見效，關鍵在「跨部會配套」與「最後一哩落地」。我在第一線能發揮兩個槓桿：第一，主動做好白話溝通與便民轉譯，降低民眾與中小企業申請轉型資源的門檻；第二，在日常業務落實無紙化節能與數據化回饋，讓上層政策看得到第一線最真實的執行反饋。',
+              '「你提到要回饋民眾真實卡點給上層，但如果你的建議送上去半年都沒下文，你會灰心嗎？」'
             )
           ]
         },
         {
           id: 'ex_traffic',
-          label: '🚗 台灣駕照路權法規 (6題)',
+          label: '🚗 台灣駕照路權法規 (12題)',
           role: '台灣汽機車法規情境口試',
           jd: '台灣《道路交通管理處罰條例》與防禦駕駛核心情境：行人優先、支幹道、兩段式左轉、國道故障與內輪差。',
           resume: '準備考取台灣汽機車駕照或強化實際上路防禦駕駛觀念。',
@@ -899,6 +1207,72 @@
               '聽到救護車鳴笛要馬上在確認安全的前提下避讓！同向多車道往左右兩側讓出中間通道，單車道往右靠；就算為了讓救護車稍微壓到停止線甚至往前移一點，只要過程安全，依法因避讓緊急車輛是不罰的（就算被科技執法拍到也能申請撤銷），反而不讓救護車才會被重罰！',
               '依台灣交通法規，遇執行緊急任務之救護車、消防車、警備車鳴笛時，駕駛人有絕對避讓義務：同向二車道以上應向相鄰兩側避讓出中間通道；若停等紅燈需越線或短暫移至安全處讓行，依《道路交通管理處罰條例》屬緊急避難免罰事由（若遭自動照相舉發可憑時間地點輕鬆申訴撤單）；反之若惡意阻擋不避讓，可罰 NT$3,600 並吊銷駕照！',
               '「如果是在單向只有一線道、兩旁都是實體人行道無處可閃的狹窄巷弄遇見救護車，該怎麼辦？」'
+            ),
+            q(
+              'etr7', '🔥 必考', '閃紅燈 vs 閃黃燈路口停讓', 'zh-TW',
+              '深夜開車經過路口，你的方向亮「閃光紅燈」，橫向路口亮「閃光黃燈」，這兩個燈號各代表什麼義務？誰要先讓誰？',
+              '台灣駕照必考鐵律：「閃紅燈＝支道，必須『完全停車再開』讓幹道！」、「閃黃燈＝幹道，必須減速慢行注意來車！」',
+              '閃紅燈跟閃黃燈都是深夜提醒大家小心而已吧，我看左右好像沒車就減速直接滑過去不用停死。',
+              /完全停|完全煞停|停車再開|支道|幹道|禮讓/,
+              '務必講清：「閃紅燈必須在停止線前『完全煞停確認再開』並禮讓閃黃燈幹道車」，滑過去就是違規！',
+              '這兩個燈號權責差很多！亮「閃光紅燈」代表我是支道，一定要在停止線前「完全停車（輪胎停死）」確認左右無車再開，並且禮讓「閃光黃燈」的幹道車先行；如果自己是閃黃燈，雖然有優先權也要減速備煞，預防對方深夜沒停衝出來。',
+              '依《道路交通標誌標線號誌設置規則》：閃光紅燈代表「停車再開（支道）」，駕駛人必須於停止線前完全煞停、左右確認安全後始得續行，且須優先禮讓幹道車；閃光黃燈代表「警告（幹道）」，須減速接近、隨時準備煞停。深夜閃燈路口肇事率極高，即使在閃黃燈端也絕不可高速直衝。',
+              '「如果閃紅燈停下來後，路口轉角被違停車擋住視線看不到橫向來車，你怎麼安全起步？」'
+            ),
+            q(
+              'etr8', '🔥 必考', '機車兩段式左轉與內側禁行', 'zh-TW',
+              '騎普通重型機車（白牌）準備左轉時，什麼情況下「必須兩段式左轉」？什麼情況下可以「直接左轉」？轉彎前 30 公尺該做什麼？',
+              '看兩件事：①路口有無「機慢車兩段式左轉標誌」②內側車道有無畫「禁行機車」（或三車道以上外側）！無標誌且未禁行才可提前變換內側直接左轉！',
+              '反正白牌機車全部都靠最右邊待轉最安全啦，就算沒待轉牌我也直接騎到右邊停在斑馬線上等。',
+              /標誌|禁行機車|30\s*公尺|方向燈|待轉區|外側/,
+              '講清判斷標準：「有待轉標誌或內側禁行機車→靠右進待轉區；無標誌且無禁行→30公尺前打燈切內側直接左轉」',
+              '要看路口的標誌跟標線：只要路口有設「兩段式左轉藍牌」或內側車道畫了「禁行機車」，白牌機車就必須提前 30 公尺打右轉方向燈靠右進入待轉區；如果沒掛牌且內側沒禁行機車，則可提前 30 公尺打左方向燈、確認後方來車切到內側車道直接左轉，千萬不要停在斑馬線上擋行人！',
+              '白牌機車左轉判斷分兩步驟：第一，檢視路口有無「機慢車兩段式左轉」標誌及內側有無「禁行機車」標字，兩者有其一即應行駛外側車道並於路口進入待轉區完成兩段式左轉；第二，若皆無限制（如兩線道未禁行），則應於路口前 30 公尺起開啟左轉方向燈、擺頭確認死角後切入內側車道，禮讓對向直行車再左轉，切忌從最外側鬼切直接左轉！',
+              '「如果你準備進待轉區，發現待轉區格子已經塞滿機車完全停不進去，你該停在哪裡才不會違規或被撞？」'
+            ),
+            q(
+              'etr9', '💀 魔王題', '大雨水漂與夜間起霧燈光', 'zh-TW',
+              '下大雨開高速公路突然壓過積水感覺方向盤變輕打滑（水漂效應），當下可以猛踩煞車或急轉方向盤嗎？正確保命動作是什麼？',
+              '千萬不可急煞或急打方向盤（會瞬間甩尾翻車）！口訣：「鬆開油門 → 雙手握穩方向盤保持直行 → 讓輪胎自然重獲抓地力」！',
+              '遇到打滑我會立刻重踩煞車把速度降下來，然後趕快往旁邊車道轉方向盤閃開積水。',
+              /鬆開油門|鬆油門|不.*急煞|握穩|直行|抓地力|霧燈/,
+              '保命動作：「絕對不急煞、不急打方向盤！立刻鬆油門＋雙手穩握方向盤直行等輪胎恢復抓地力」',
+              '遇到水漂打滑絕對不能猛踩煞車或急轉方向盤，那會讓車子直接失控甩尾！正確保命動作是立刻「鬆開油門」、雙手牢牢握穩方向盤維持直線滑行，讓車速自然降下來、輪胎重新咬住路面抓地力後再緩慢控制；另外大雨能見度差一定要開頭燈（起大霧才開霧燈）並拉大安全車距。',
+              '水漂現象是因為輪胎排水不及浮在水膜上失去摩擦力，此時重煞或急轉必釀翻車甩尾。正確處置三步驟：第一，立即收油門、切忌踩死煞車；第二，雙手穩握方向盤保持原本直行方向，靜待 1–2 秒輪胎重新接獲抓地力；第三，平時定期檢查胎紋深度（法定至少 1.6mm，建議低於 2.5mm 即換）並於雨天降速至 70–80km/h、開啟大燈提高辨識度。',
+              '「那請問台灣法規下，大晴天晚上沒下雨沒起霧時，可以把『霧燈』當大燈開著炫嗎？會被罰多少？」'
+            ),
+            q(
+              'etr10', '⭐ 熱門', '山路會車與長下坡煞車失靈', 'zh-TW',
+              '開窄山路遇到對向來車會車時，靠山壁的車跟靠懸崖（山谷）的車誰要讓誰？另外下長陡坡怎麼避免煞車過熱失靈？',
+              '台灣法規口訣：「上坡車與下坡車相遇→下坡讓上坡」、「靠山壁車讓靠懸崖車（讓外側車先過免墜谷）」、「長下坡必打低速檔用引擎煞車」！',
+              '上坡車比較好開應該讓下坡車先衝下來吧？下長坡就一路踩著煞車慢慢滑最安全！',
+              /低速檔|引擎煞車|下坡.*上坡|山壁.*懸崖|山谷|過熱/,
+              '牢記山路三鐵則：「下坡車讓上坡車」、「靠山壁讓靠懸崖車」、「長下坡切低速檔（L/S/M）用引擎煞車避免煞車皮過熱失效」！',
+              '山路會車有兩個保命規則：第一，「下坡車要禮讓上坡車」；第二，如果是單行狹窄山路，「靠山壁的車要禮讓靠懸崖（山谷）的車」，因為靠山壁停等比較安全不會墜谷。至於開長下坡，千萬不要一路踩死煞車皮避免過熱失靈，一定要切換到低速檔善用「引擎煞車」減速！',
+              '依《道路交通安全規則》第 100 條山路會車規範：一、峻狹坡路交會時，「下坡車應禮讓上坡車先行」；二、路幅狹窄時，「靠山壁車輛應禮讓道路外緣（懸崖側）車輛先行」，保障高風險側安全；三、行駛長陡下坡應切換至低速檔（如 L 檔、2 檔或手自排降檔）利用引擎阻力輔助減速，搭配間歇點煞，嚴防煞車油沸騰氣鎖導致煞車完全失靈。',
+              '「如果下長坡途中真的不幸踩下煞車發現軟掉失靈了，除了降檔之外還能怎麼把車停下來？」'
+            ),
+            q(
+              'etr11', '⭐ 熱門', '高速公路安全車距與變換車道', 'zh-TW',
+              '在國道高速公路以時速 100 公里行駛，小型車法定安全車距至少要留幾公尺？準備變換車道時，確認盲區的正確動作順序是什麼？',
+              '小型車國道安全距離簡易公式＝「時速 ÷ 2（公尺）」！時速 100 公里至少留 50 公尺（大車則為時速 - 20 = 80 公尺），變換車道要全程打燈＋後照鏡＋擺頭看 B 柱死角！',
+              '時速 100 公里大概跟前車留個兩三台車身（10 公尺）就夠反應了吧，變換車道看一眼照後鏡沒車就切過去。',
+              /50\s*公尺|五十公尺|除.*2|全程.*方向燈|擺頭|死角|盲區/,
+              '小型車時速 100 公里法定至少留「50 公尺」（時速÷2）；變換車道必須「先全程打方向燈 → 看後照鏡 → 擺頭確認 B 柱盲區 → 緩慢切入」！',
+              '國道小型車安全車距口訣很好記就是「時速除以 2」，所以開 100 公里至少要跟前車保持 50 公尺以上（約一個白色虛線加間隔為 10 公尺，也就是至少 5 段）。變換車道時要先打方向燈且全程亮到車身完全進入車道，看後照鏡後一定要「轉頭確認 B 柱死角」，絕不可驟然急切！',
+              '依台灣高速公路交通管制規則：小型車正常天候安全距離以「時速（公里）÷ 2」換算公尺，時速 100km/h 須保持至少 50 公尺（雨霧夜間應加倍）；大型車則為「時速減 20」（80 公尺）。變換車道標準 SOP 為：提前開啟方向燈 → 觀察車內外後照鏡 → 快速擺頭掃描車側盲區（防併行車）→ 平順變換車道並保持方向燈至四輪完全進入新車道，避免遭檢舉未依規定使用燈光挨罰 NT$3,000–6,000。',
+              '「國道最內側的超車道，如果我已經開到最高速限 110 公里了，可以一直佔在最內線當龜車嗎？」'
+            ),
+            q(
+              'etr12', '⭐ 熱門', '紅線／併排停車與酒駕罰則', 'zh-TW',
+              '台灣馬路上很常看到臨停買便當「併排停車」，請問法規上「紅線臨停」跟「併排停車」有什麼差別？為什麼併排停車特別危險？',
+              '紅線禁止臨時停車（停 1 秒都違規）；併排停車更直接把機車逼向內側快車道釀追撞死亡車禍，罰鍰 NT$2,400 且肇事常須負過失致死刑責！',
+              '我只是打雙黃燈併排停個 2 分鐘買杯飲料、人就在旁邊，應該不算違規也不會害別人出事吧？',
+              /2400|2,400|逼|快車道|追撞|刑責|禁止|免死金牌|因果/,
+              '雙黃燈絕不是免死金牌！紅線禁臨停、併排停車直接罰 NT$2,400，且逼機車閃避進快車道釀禍車主須負刑民事重責！',
+              '打雙黃燈絕對不是免死金牌！紅線規定連臨時停車都不行；「併排停車」更是台灣馬路最大殺手之一，會直接把後方機車逼往內側快車道遭汽車追撞，一旦出事就算你人不在車上也要背過失傷害或致死刑責！現行法規併排停車直接罰 NT$2,400，千萬不要為了一杯飲料害人害己。',
+              '依《道路交通管理處罰條例》：第一，畫設紅線處「全日禁止臨時停車」，哪怕駕駛在車上打雙黃燈都不合法；第二，併排停車因嚴重佔用行車空間、迫使機慢車左切進入汽車快車道釀成嚴重死傷，法定一律重罰 NT$2,400（併排臨時停車也罰 NT$300–600），且實務判例中只要併排停車與後方騎士擦撞具相當因果關係，違停車主必負刑事過失責任與鉅額民事賠償。',
+              '「如果真的臨時身體極度不適或車況異常急需停靠路邊，怎麼找合法安全處避免變成併排殺手？」'
             )
           ]
         }

@@ -1,24 +1,35 @@
-# 面試防雷考官｜台灣變現與月入十萬放大指南
+# 面試防雷考官 v6｜商業變現與上線操作指南
 
-## 1. 為什麼這個題材幾乎 0 成本、0 著作權問題、又最容易收高客單？
-- **0 著作權風險**：所有題目都是原創設計或針對買家自己貼的 104 職缺／履歷即時生成，完全不抄任何出版題庫。
-- **極低成本**：純文字評分（免費 Gemini Flash 額度就能跑，正式付費每 1 場 3 題成本不到 NT$0.1）＋瀏覽器內建語音辨識（NT$0）。
-- **天然強痛點**：明天要面試台積電、外商、轉職 PM、研究所推甄、教甄的人，焦慮度極高，掏 NT$299–499 練到安心是剛需。
+## 1. 你的線上產品網址（支援 11 個專屬推廣分流落地頁！）
+- 主站網址：`https://edisonraywu.github.io/tw-mock-interviewer/`
+- **發 Threads / Dcard 必用的專屬落地頁連結（進來標題與題庫直接對應受眾！）**：
+  - 104 轉職版（20 題）：`https://edisonraywu.github.io/tw-mock-interviewer/?track=job_general`
+  - 科技業 PM 版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=job_pm`
+  - 軟體工程師版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=job_eng`
+  - 行銷／業務版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=job_mkt`
+  - 外商英文 STAR 版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=en_behavior`
+  - 多益／外商英語口說版（12 題）：`https://edisonraywu.github.io/tw-mock-interviewer/?track=ex_toeic`
+  - 公職／國營口試版（12 題）：`https://edisonraywu.github.io/tw-mock-interviewer/?track=ex_civil`
+  - 台灣駕照路權法規版（12 題）：`https://edisonraywu.github.io/tw-mock-interviewer/?track=ex_traffic`
+  - 研究所推甄版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=ac_grad`
+  - 教師甄試口試版：`https://edisonraywu.github.io/tw-mock-interviewer/?track=ac_teacher`
 
-## 2. 兩階變現定價（衝月入十萬算術）
-- **免費體驗**：第 1 題免費試玩（看面試官毒舌 OS，立刻被嚇醒覺得「天啊我平常真的都這樣講！」）。
-- **考前 7 天衝刺包（NT$399）**：解鎖無限貼 104 職缺／履歷＋嚴格追問 10 題＋完整 90 分逐字稿匯出（250 人/月 ＝ NT$10 萬）。
-- **高客單升級（NT$1,290）**：衝刺包 ＋ 專人幫你把整份履歷與 5 題必考稿客製精修（搭配 AI 輔助你只要花 20 分鐘，賣 80 單即破十萬！）。
+---
 
-## 3. 最有效流量來源（Threads ＋ Dcard 工作版／面試版／研究所版）
-- **15 秒爆款影片拍法**：
-  1. 手機錄影打開網頁，點「🚀 科技業 PM」→ 按「開始面試」。
-  2. 點紅色按鈕「💥 試填一段『常踩雷回答』」→ 按送出。
-  3. 畫面瞬間跳出「52 分 🚨」「面試官真實 OS：聽起來像把公司當免費補習班」＋ 底下直接吐出「90 分可直接背的高情商改寫稿」＋ 最後那張黑底「面試防雷戰報卡」！
-- **單則貼文範本（170 字，不拆 1/2！）**：
-  > 明天要面試還在對鏡子乾念自我介紹嗎 😂
-  > 剛做了一個免費「台灣 AI 嚴格面試官」，把 104 職缺跟經歷貼進去，直接用手機開口講話：
-  > ✔ 3 秒抓出你偷踩的面試地雷詞（例：說「想多學習」「依公司規定」直接扣分）
-  > ✔ 跳出「面試官內心真實 OS」毒舌點評
-  > ✔ 直接幫你改寫成 90 分能背的逐字稿＋戰報卡
-  > 免註冊、手機打開就能練👇（連結放留言或主頁）
+## 2. 怎麼收錢與發「Pro 早鳥 NT$399 解鎖序號」？
+1. **換上你的收款連結**：打開 `engine.js` 第 28 行的 `checkoutUrl`（目前先連到 `@easylazydept` Threads 私訊），未來在 Portaly / 賣貨便 / 綠界建好「NT$399 買斷商品」後把網址貼過去即可。
+2. **站長自測與首批通用解鎖碼**（直接點右上角「👑 解鎖 Pro」輸入即可開通）：
+   - `VIP2026`、`SHENGSHI-PRO`、`EARLY399`
+3. **發給每位買家專屬獨立序號（免後端資料庫！）**：
+   在本機 PowerShell 執行這行就能一次生出 20 組合法獨立序號（格式 `SS-XXXX-CC`）：
+   ```powershell
+   node -e "for(let i=0;i<20;i++){const b=Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'9');let s=17;for(const c of b)s=(s*31+c.charCodeAt(0))%97;console.log('SS-'+b+'-'+String(s).padStart(2,'0'))}"
+   ```
+
+---
+
+## 3. 5 分鐘升級「買家 0 設定・0.5 秒真 AI 考官」（幾乎 0 元成本）
+1. 到 `https://console.groq.com` 免費註冊（免綁信用卡）領一把 `gsk_...` 金鑰。
+2. 到 `https://dash.cloudflare.com` 建立免費 Worker，貼入本資料夾的 `proxy-worker.example.js`。
+3. 在 Worker 的 Secrets 新增 `GROQ_API_KEY = 你的 gsk_...`。
+4. 把 Worker 網址貼進 `engine.js` 第 21 行的 `DEFAULT_PROXY_URL` 並推送，全站所有買家從此 **0 設定就是 0.5 秒真 AI 考官**！

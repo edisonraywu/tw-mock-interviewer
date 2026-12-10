@@ -1,11 +1,12 @@
 /**
- * 面試防雷考官｜核心出題、逐題評分、追問二輪與考前筆記引擎 (engine.js v5)
+ * 面試防雷考官｜v6 商業旗艦核心引擎 (engine.js v6)
  * ============================================================
- * - 讀取 question-bank.js（4 場景 × 11 子考科 × 66 題原創題庫）
- * - 智慧不重複隨機抽題（記憶已練過題目，下次優先出新題）＋ 支援指定單題特訓
- * - 支援「⚔️ 追問二輪反擊評分」
- * - 支援「📒 考前防雷小抄本」與「📈 歷史分數紀錄」（localStorage 零伺服器費）
- * - 免費 AI 自動防塞車：Gemini Flash → Gemma 獨立池 → Groq (gsk_) 0.5 秒極速 → 永不卡死優雅降級
+ * - 讀取 question-bank.js（4 場景 × 11 子考科 ＝ 100 題台灣原創題庫）
+ * - 商業化 Freemium 序號解鎖系統（每科免費試練 2 題 → 早鳥 NT$399 買斷解鎖全 100 題＋進階稿＋講義 PDF）
+ * - 胡言亂語／嚴重離題防呆攔截（不怕用戶亂講測出破綻）
+ * - 預估錄取／過關機率 % ＋ 社群爆款稱號 4:5 戰報卡 PNG
+ * - 一鍵匯出「個人專屬考前防雷逐字稿講義」（支援手機／電腦存 PDF 列印）
+ * - 免費 AI 自動防塞車：雲端代理（推薦零設定）→ Groq (gsk_) 0.5 秒 → Gemini Flash → Gemma 獨立池 → 本機備援
  */
 
 (function (global) {
@@ -16,6 +17,19 @@
   const PRACTICED_STORE = 'tw_interviewer_practiced_v5';
   const NOTEBOOK_STORE = 'tw_interviewer_notebook_v5';
   const HISTORY_STORE = 'tw_interviewer_history_v5';
+  const PRO_STORE = 'tw_interviewer_pro_v6';
+
+  // 若你已部署自己的免費 Cloudflare Worker（見 proxy-worker.example.js），填在這裡即可讓所有買家 0 設定直接享有 0.5 秒真 AI 考官！
+  const DEFAULT_PROXY_URL = '';
+
+  const FREE_QUOTA_PER_TRACK = 2;
+
+  const PRICING = {
+    earlyBird: 399,
+    regular: 699,
+    // 上線收錢時改成你的 Portaly / 賣貨便 / 綠界收款網址即可！目前先連到省事百貨 Threads 私訊領序號
+    checkoutUrl: 'https://www.threads.net/@easylazydept'
+  };
 
   function getBank() {
     return global.TwQuestionBank || {};
@@ -33,6 +47,60 @@
     const sc = getBank()[scenarioId] || Object.values(getBank())[0];
     if (!sc) return null;
     return (sc.tracks || []).find(t => t.id === trackId) || sc.tracks[0];
+  }
+
+  function findTrackByIdOnly(trackId) {
+    if (!trackId) return null;
+    for (const sc of Object.values(getBank())) {
+      const tr = (sc.tracks || []).find(t => t.id === trackId);
+      if (tr) return { scenarioId: sc.id, track: tr };
+    }
+    return null;
+  }
+
+  /* ======================== 商業付費牆 & 序號解鎖系統 ======================== */
+
+  function computeCodeChecksum(body4) {
+    let sum = 17;
+    for (let i = 0; i < body4.length; i++) {
+      sum = (sum * 31 + body4.charCodeAt(i)) % 97;
+    }
+    return String(sum).padStart(2, '0');
+  }
+
+  function verifyLicenseFormat(raw) {
+    const code = String(raw || '').trim().toUpperCase();
+    // 內建測試與早鳥通用碼（站長測試／首批團購用）
+    const builtIn = new Set(['VIP2026', 'SHENGSHI-PRO', 'EARLY399']);
+    if (builtIn.has(code)) return true;
+    // 客製獨立序號格式：SS-XXXX-CC（例如 SS-A8K9-42，免後端也能安全驗證！）
+    const m = code.match(/^SS-([A-Z0-9]{4})-(\d{2})$/);
+    if (!m) return false;
+    return computeCodeChecksum(m[1]) === m[2];
+  }
+
+  function isProUnlocked() {
+    try {
+      const saved = localStorage.getItem(PRO_STORE);
+      return Boolean(saved && verifyLicenseFormat(saved));
+    } catch { return false; }
+  }
+
+  function activateLicense(raw) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!verifyLicenseFormat(code)) {
+      return { ok: false, message: '序號格式不正確，請確認是否複製完整（範例格式：SS-XXXX-XX）' };
+    }
+    try { localStorage.setItem(PRO_STORE, code); } catch {}
+    return { ok: true, code, message: '🎉 解鎖成功！全站 100 題、進階高薪稿與 PDF 講義已全部開通！' };
+  }
+
+  function deactivateLicense() {
+    try { localStorage.removeItem(PRO_STORE); } catch {}
+  }
+
+  function isQuestionUnlocked(qIndex) {
+    return isProUnlocked() || qIndex < FREE_QUOTA_PER_TRACK;
   }
 
   /* ======================== 本機學習紀錄（已練題目 / 考前小抄本 / 分數紀錄） ======================== */
@@ -67,7 +135,7 @@
       list.unshift({ ...item, savedAt: new Date().toISOString().slice(0, 10) });
       saved = true;
     }
-    try { localStorage.setItem(NOTEBOOK_STORE, JSON.stringify(list.slice(0, 60))); } catch {}
+    try { localStorage.setItem(NOTEBOOK_STORE, JSON.stringify(list.slice(0, 100))); } catch {}
     return { saved, count: list.length };
   }
 
@@ -83,7 +151,7 @@
   function recordHistory(entry) {
     const list = getHistory();
     list.unshift({ ...entry, date: new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' }) });
-    try { localStorage.setItem(HISTORY_STORE, JSON.stringify(list.slice(0, 20))); } catch {}
+    try { localStorage.setItem(HISTORY_STORE, JSON.stringify(list.slice(0, 30))); } catch {}
     return list;
   }
 
@@ -92,7 +160,7 @@
   function getApiConfig() {
     return {
       apiKey: (sessionStorage.getItem(KEY_STORE) || '').trim(),
-      proxyUrl: (sessionStorage.getItem(PROXY_STORE) || '').trim()
+      proxyUrl: (sessionStorage.getItem(PROXY_STORE) || DEFAULT_PROXY_URL || '').trim()
     };
   }
 
@@ -185,18 +253,27 @@
     const cfg = getApiConfig();
 
     if (cfg.proxyUrl) {
+      const proCode = (() => { try { return localStorage.getItem(PRO_STORE) || ''; } catch { return ''; } })();
       const res = await fetch(cfg.proxyUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(proCode ? { 'X-Pro-License': proCode } : {})
+        },
         body: JSON.stringify({
+          prompt,
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.6, responseMimeType: 'application/json' }
+          generationConfig: { temperature: 0.55, responseMimeType: 'application/json' }
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `代理端點失敗 (${res.status})`);
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return { json: extractJsonBlock(raw), usedModel: '雲端代理 AI' };
+      if (!res.ok) {
+        const err = new Error(data?.error?.message || `雲端考官暫時忙碌 (${res.status})`);
+        if (res.status === 429 || res.status === 503) err.isTemporaryBusy = true;
+        throw err;
+      }
+      const raw = data?.text || data?.choices?.[0]?.message?.content || data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return { json: extractJsonBlock(raw), usedModel: data?.usedModel || 'AI 真人考官' };
     }
 
     if (/^gsk_/i.test(cfg.apiKey)) {
@@ -245,7 +322,7 @@
     throw busyErr;
   }
 
-  /* ======================== 1. 智慧不重複隨機抽題（支援 3 題 / 5 題 / 指定單題 / AI 客製加題） ======================== */
+  /* ======================== 1. 智慧不重複隨機抽題（支援免費 2 題試玩 / Pro 完整題庫 / 指定單題 / AI 客製） ======================== */
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -257,28 +334,36 @@
   }
 
   function pickLocalQuestions(track, count) {
+    const unlocked = isProUnlocked();
+    const pool = unlocked ? track.questions : track.questions.slice(0, FREE_QUOTA_PER_TRACK);
     const practiced = getPracticedSet();
-    const unseen = shuffle(track.questions.filter(item => !practiced.has(item.qKey)));
-    const seen = shuffle(track.questions.filter(item => practiced.has(item.qKey)));
-    return [...unseen, ...seen].slice(0, Math.min(count, track.questions.length)).map(item => ({ ...item }));
+    const unseen = shuffle(pool.filter(item => !practiced.has(item.qKey)));
+    const seen = shuffle(pool.filter(item => practiced.has(item.qKey)));
+    const targetCount = unlocked ? Math.min(count, pool.length) : Math.min(FREE_QUOTA_PER_TRACK, pool.length);
+    return [...unseen, ...seen].slice(0, targetCount).map(item => ({ ...item }));
   }
 
   async function generateQuestions({ scenarioId, trackId, count = 3, specificQKey = null, persona, role, jd, resume }) {
     const track = findTrack(scenarioId, trackId);
     if (!track) throw new Error('找不到對應考科題庫');
 
-    // 指定單題特訓模式：直接鎖定該題！
     if (specificQKey) {
-      const exact = track.questions.find(item => item.qKey === specificQKey);
-      if (exact) return { questions: [{ ...exact }], live: false, modeLabel: '指定單題特訓' };
+      const qIdx = track.questions.findIndex(item => item.qKey === specificQKey);
+      if (qIdx >= 0) {
+        if (!isQuestionUnlocked(qIdx)) {
+          const err = new Error('此題為 Pro 完整衝刺包專屬題目，解鎖後即可無限練習！');
+          err.requiresPro = true;
+          throw err;
+        }
+        return { questions: [{ ...track.questions[qIdx] }], live: false, modeLabel: '指定單題特訓' };
+      }
     }
 
-    // 若使用者有貼自訂 JD 或經歷，且已連線免費 AI，優先請 AI 依該考科即時生成全新客製題！
     let fallbackNotice = '';
     const hasCustomContext = Boolean((jd && jd.length > 15) || (resume && resume.length > 15));
     const isEnglishTrack = track.questions[0]?.lang === 'en-US';
 
-    if (isLiveConfigured() && hasCustomContext) {
+    if (isLiveConfigured() && hasCustomContext && isProUnlocked()) {
       const langRule = isEnglishTrack
         ? 'The questions (q) and sampleBad MUST be in natural English, with lang="en-US". focus and tip in Traditional Chinese (Taiwan).'
         : '所有欄位必須使用道地「台灣繁體中文」，禁止中國用語，lang="zh-TW"。';
@@ -306,18 +391,62 @@ ${langRule}
         }
       } catch (err) {
         if (!err.isTemporaryBusy) throw err;
-        fallbackNotice = '⚡ Google 免費伺服器此刻尖峰塞車，已自動改由「66 題原創分科題庫」隨機抽新題不斷線！';
+        fallbackNotice = '⚡ 外部 AI 伺服器此刻塞車，已自動改由 100 題原創題庫抽題不斷線！';
       }
     }
 
-    await new Promise(r => setTimeout(r, 180));
+    await new Promise(r => setTimeout(r, 150));
     const picked = pickLocalQuestions(track, count);
-    return { questions: picked, live: false, fallbackNotice };
+    return { questions: picked, live: false, fallbackNotice, freeTrialCapped: !isProUnlocked() };
   }
 
-  /* ======================== 2. 逐題評分＋紅綠語句手術＋雙版本改寫 ======================== */
+  /* ======================== 2. 逐題評分＋胡言亂語防呆＋紅綠語句手術＋雙版本改寫 ======================== */
 
-  function evaluateOffline({ persona, questionObj, answer, role, resume }) {
+  function isOffTopicOrGibberish(text, questionObj, hitMustHave, hasTrap) {
+    const clean = String(text || '').trim();
+    const isEn = questionObj.lang === 'en-US';
+    if (hitMustHave || hasTrap) return false;
+
+    // 1. 明顯亂打／重複字元／鍵盤亂按
+    if (/(.)\1{4,}/.test(clean)) return true;
+    if (/(asdf|qwer|zxcv|123456|測試測試|隨便打|不知道怎麼寫|牛肉麵|珍奶|今天天氣|晚餐吃|beef noodles|sunny weather|blah blah|test test)/i.test(clean)) return true;
+
+    // 2. 與本題題目／破題提示／標準範本完全零語意重疊檢測
+    const refText = `${questionObj.q} ${questionObj.focus} ${questionObj.tip} ${questionObj.shortRw} ${questionObj.proRw}`;
+    if (isEn) {
+      const stop = new Set(['that','this','with','from','have','will','would','they','them','their','what','when','your','about','there','which','because','could','should','very','just','more','make','good','work','time','some','into','than','first','second','third','today','like','much','really','think','also','then','here','only','well']);
+      const refWords = new Set((refText.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)));
+      const ansWords = [...new Set((clean.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)))];
+      if (ansWords.length < 3) return true;
+      const overlap = ansWords.filter(w => refWords.has(w)).length;
+      return overlap < 2;
+    } else {
+      const cjkStop = new Set(['第一','第二','第三','首先','最後','因為','所以','但是','如果','覺得','可以','這個','那個','自己','他們','我們','時候','事情','就是','應該','其實','真的','非常','比較','現在','然後','不過','沒有','一個','不是','還是','這樣']);
+      const refBigrams = new Set();
+      const refChunks = refText.match(/[\u4e00-\u9fff]{2,}/g) || [];
+      refChunks.forEach(ch => {
+        for (let i = 0; i < ch.length - 1; i++) {
+          const bg = ch.slice(i, i + 2);
+          if (!cjkStop.has(bg)) refBigrams.add(bg);
+        }
+      });
+      const ansChunks = clean.match(/[\u4e00-\u9fff]{2,}/g) || [];
+      let overlap = 0;
+      const seen = new Set();
+      ansChunks.forEach(ch => {
+        for (let i = 0; i < ch.length - 1; i++) {
+          const bg = ch.slice(i, i + 2);
+          if (refBigrams.has(bg) && !seen.has(bg)) {
+            seen.add(bg);
+            overlap++;
+          }
+        }
+      });
+      return overlap < 2;
+    }
+  }
+
+  function evaluateOffline({ persona, questionObj, answer }) {
     const text = (answer || '').trim();
     const isEn = questionObj.lang === 'en-US';
     const wordLen = isEn ? text.split(/\s+/).filter(Boolean).length : text.length;
@@ -329,19 +458,18 @@ ${langRule}
     let relevance = 68;
     let delivery = 70;
 
-    // 1. 通用地雷句手術庫
     const traps = [
-      { re: /(多學習|進去學習|多看多學|充實自己|learn more|learn new skills)/i, flag: '把職缺或口試講成「來上補習班」，考官最想知道你能帶來什麼價值！', better: isEn ? 'bring my proven workflow habits to deliver immediate value' : '把過去累積的實戰經驗，直接轉化成團隊可量化的產出' },
-      { re: /(前主管很難溝通|主管很難溝通|同事又常推事情|想法很固執|前公司很爛|很沒意思|very stubborn)/i, flag: '抱怨前主管或同事是大忌，面試官會擔心你未來也會用同樣方式看新團隊！', better: isEn ? 'we had different priorities, so I aligned both sides with data' : '前東家給我很好基礎，現在希望能到節奏更快、更重視數據討論的舞台' },
-      { re: /(依公司規定|沒有特別想法|都可以|anything your company offers)/i, flag: '談薪說「依公司規定／都可以」，等於自動放棄談判籌碼！', better: isEn ? 'Based on market benchmarks, I target a 12-15% lift in total package' : '參考市場行情與我能帶來的即戰力，期望區間落在合理成長 12%～15%，可依總年薪彈性討論' },
-      { re: /(先照對方意思做|免得吵架|worked overtime every night by myself|盡量排進開發名單)/i, flag: '衝突靠退讓、亂接需求或自己硬扛加班，會被評為缺乏專業判斷與協作領導力！', better: isEn ? 'I ran a 15-minute alignment sync to agree on a phased rollout' : '先對齊雙方共同指標與開發成本，再用小規模測試數據一起收斂最穩的版本' },
-      { re: /(沒有缺點|沒什麼缺點|no big weakness|too perfectionist|work too hard)/i, flag: '「沒缺點／太完美主義」是考官最膩的假謙虛！', better: isEn ? 'I used to over-polish drafts, so I now share an 80% draft within 24 hours' : '以前太執著初稿完美而延遲對齊，現在改成 24 小時先交 80% 草案快速修正' },
-      { re: /(貴校名聲很好|名聲很好|師資非常優秀|very famous|給我一個機會|會努力|比較穩定可以準時下班|洗個碩士學歷)/i, flag: '動機太萬用或太功利（純求穩定／洗學歷／客套話），毫無記憶點！', better: isEn ? 'your APAC expansion directly matches the localization work I led' : '具體點出該領域／單位的真實議題，連結你過去實作想解的核心痛點' },
-      { re: /(過程滿順利|過程很順利|分工很平均|幫忙查資料|先從導師開始|行政文書太多)/i, flag: '展現逃避困難或不夠核心的訊號（分工平均、推託行政／難題）！', better: '具體點出你獨立扛下的困難點、解決步驟，並展現願意配合大局的彈性' },
-      { re: /(不要錄影|叫保全|照規定辦事沒辦法|先照做蓋章|分著吃|直接貼進 ChatGPT|直接 commit)/i, flag: '觸碰公務倫理、資安或工程品質紅線（制止錄影／收禮／外洩個資／不審碼）！', better: '先守住法規資安底線與程序正義，同時主動提供合法安全的替代協助方案' },
-      { re: /(按喇叭提醒|加速先過|先衝過去|留在車裡|不敢動|直接把門推開|誰車頭先伸進)/i, flag: '嚴重危險駕駛或違規觀念！台灣交通口試與上路這題直接扣爆！', better: '行人距 3 公尺完全停讓、左讓右／轉讓直、國道拋錨全員撤護欄外 100 公尺放牌、荷蘭式二段開門' },
+      { re: /(多學習|進去學習|多看多學|充實自己|learn more|learn new skills|只要有人帶)/i, flag: '把職缺或口試講成「來上補習班」，考官最想知道你能帶來什麼即戰力！', better: isEn ? 'bring my proven workflow habits to deliver immediate value' : '把過去累積的可遷移實戰經驗，直接轉化成團隊可量化的產出' },
+      { re: /(前主管很難溝通|主管很難溝通|同事又常推事情|想法很固執|前公司很爛|很沒意思|very stubborn|文化不合我就趕快止損|coworker forgot)/i, flag: '抱怨前主管、同事或甩鍋前東家是大忌，考官會擔心你未來也會用同樣方式看新團隊！', better: isEn ? 'I owned my part of the miss and aligned both sides with clear data' : '承擔自己該改進的部分，強調已建立更成熟的評估與溝通標準' },
+      { re: /(依公司規定|沒有特別想法|都可以|anything your company offers|我可以再降一點|看誰開比較高)/i, flag: '談薪說「都可以／我可以降價」或只拿錢威脅，都會直接掉價！', better: isEn ? 'Based on market benchmarks, I target a 12-15% lift in total package' : '參考市場行情與我幫團隊省下的試錯成本，給出合理區間並強調長期舞台' },
+      { re: /(先照對方意思做|免得吵架|worked overtime every night by myself|盡量排進開發名單|stay late every night|try my best to work faster)/i, flag: '衝突靠退讓、亂接需求或靠爆肝硬扛，會被評為缺乏專業判斷與排程領導力！', better: isEn ? 'I ranked by business impact and aligned trade-offs transparently' : '先對齊共同商業指標與風險優先級，透明溝通取捨而非盲目硬扛' },
+      { re: /(沒有缺點|沒什麼缺點|no big weakness|too perfectionist|work too hard|rarely make big mistakes|太容易緊張)/i, flag: '「沒缺點／很少犯錯／太完美主義」是考官最膩的假謙虛！', better: isEn ? 'I owned a real bottleneck and built a pre-launch checklist to fix it' : '坦承一個真實無害的小盲點，並展示你已經建立的具體防呆系統' },
+      { re: /(貴校名聲很好|名聲很好|師資非常優秀|very famous|給我一個機會|會努力|比較穩定可以準時下班|洗個碩士學歷|先休息充電|先存點錢|自己接案或創業)/i, flag: '動機太萬用、太功利或顯得隨時會離職（純求穩定／洗學歷／只想先休息或存錢創業）！', better: isEn ? 'your APAC expansion directly matches the localization work I led' : '具體點出該單位的真實方向與你至少 3 年想深耕解決的核心問題' },
+      { re: /(過程滿順利|過程很順利|分工很平均|幫忙查資料|先從導師開始|行政文書太多|補助停車費|不太喜歡加班|管太細.*壓力很大|猜猜看大概|取代不了人類的創意)/i, flag: '踩中面試高頻失分話術（問福利、拒加班、硬掰裝懂、逃避難題或流於空泛）！', better: '展現主動對齊目標、誠實不裝懂、以成果與效率為核心的成熟專業態度' },
+      { re: /(不要錄影|叫保全|照規定辦事沒辦法|先照做蓋章|分著吃|直接貼進 ChatGPT|直接 commit|口頭通融|裝作沒看到|叫兒子孫子|平均打六折|新聞稿澄清|多發一點生育津貼)/i, flag: '觸碰公務倫理、資安、採購依法行政或公共服務紅線！', better: '堅守法規與資安底線、同理服務民眾並提出合法透明的雙軌替代解法' },
+      { re: /(按喇叭提醒|加速先過|先衝過去|留在車裡|不敢動|直接把門推開|誰車頭先伸進|直接滑過去不用停死|停在斑馬線上|重踩煞車|一路踩著煞車|兩三台車身|併排停個|沒車就切過去)/i, flag: '嚴重危險駕駛或違規觀念！台灣交通口試與實際上路這題直接扣爆！', better: '行人 3 公尺停讓、閃紅燈完全停死、水漂鬆油門不急煞、長下坡引擎煞車、國道留 50m＋不併排' },
       { re: /(打零分重寫|罰站到走廊|大聲喝止|絕對沒有偏心|不要聽小孩|有教無類、因材施教)/i, flag: '觸碰教甄輔導管教雷區或流於空泛口號！', better: '先確保安全並同理降溫 → 用真實帶班故事與差異化鷹架展現教育專業' },
-      { re: /(sleep more|do not like traffic jam|talk faster|cancel the meeting|shipping company’s fault|stop talking|First slide is background|very big and convenient)/i, flag: '口語表達偏空泛、情緒化或推卸責任，缺乏外商與高分口說專業感！', better: 'Lead with a clear headline or concrete local detail, own the next step, and structure with First / Second' }
+      { re: /(sleep more|do not like traffic jam|talk faster|cancel the meeting|shipping company’s fault|stop talking|First slide is background|very big and convenient|work harder|too crowded and tiring|smaller room tonight|go to KTV|drink beer|very convenient for chatting)/i, flag: '口語表達偏空泛、情緒化或推卸責任，缺乏外商與高分口說專業感！', better: 'Lead with a clear stance/empathy, give 2 structured points (First / Second) with concrete examples' }
     ];
 
     traps.forEach(t => {
@@ -356,7 +484,28 @@ ${langRule}
     });
 
     const hitMustHave = questionObj.mustHaveRe ? questionObj.mustHaveRe.test(text) : true;
-    // 2. 本題專屬必考關鍵點檢測（每題獨立！）
+
+    // 優先檢查是否「胡言亂語／嚴重離題」！（防止亂打騙分）
+    if (isOffTopicOrGibberish(text, questionObj, hitMustHave, surgeries.length > 0)) {
+      return {
+        total: Math.max(24, Math.min(36, 26 + Math.min(8, Math.floor(wordLen / 15)))),
+        scores: { structure: 32, persuasion: 25, relevance: 22, delivery: 38 },
+        innerOS: `（考官皺眉直接把履歷往旁邊推）「等等……你剛剛講的內容跟『${questionObj.focus}』完全沒對上耶！面試現場答非所問是最快出局的，先看下方破題重點跟 30 秒口語版重講一次！」`,
+        redFlags: [
+          `嚴重離題：完全沒回應本題「${questionObj.focus}」的核心問題`,
+          `漏掉關鍵得分考點：${questionObj.mustHaveHint || '請針對題目直接給出具體立場與行動步驟'}`
+        ],
+        surgeries: [
+          { bad: `（整段內容偏離「${questionObj.focus}」）`, better: questionObj.mustHaveHint || questionObj.tip }
+        ],
+        rewriteShort: questionObj.shortRw || '',
+        rewritePro: questionObj.proRw || questionObj.shortRw || '',
+        followUp: questionObj.followUp || '',
+        oneLineVerdict: '🚨 嚴重離題或無效作答！這題現場會直接出局',
+        live: false
+      };
+    }
+
     if (questionObj.mustHaveRe) {
       if (hitMustHave) {
         relevance += 18;
@@ -371,7 +520,6 @@ ${langRule}
       }
     }
 
-    // 3. 結構連接詞、具體證據與篇幅檢測
     if ((isEn && wordLen < 20) || (!isEn && wordLen < 38)) {
       structure -= 14;
       delivery -= 12;
@@ -386,7 +534,7 @@ ${langRule}
       delivery += 6;
     }
 
-    if (/第一|第二|第三|首先|接著|最後|因此|具體|例如|步驟|同時|核心|關鍵|重點|1\.|2\.|First|Second|Third|Finally|For example|However|Because|Step|Situation|Action|Result|Moreover|In the meantime/i.test(text)) {
+    if (/第一|第二|第三|首先|接著|最後|因此|具體|例如|步驟|同時|核心|關鍵|重點|1\.|2\.|First|Second|Third|Finally|For example|However|Because|Step|Situation|Action|Result|Moreover|In the meantime|Overall|To make/i.test(text)) {
       structure += 10;
       delivery += 6;
     } else {
@@ -394,7 +542,7 @@ ${langRule}
       structure -= 6;
     }
 
-    if (/\d+\s*(%|％|倍|萬|千|小時|天|週|個月|年|公尺|秒|分|人|題|次|percent|hours|days|weeks|years|PM|AM|K)/i.test(text)) {
+    if (/\d+\s*(%|％|倍|萬|千|小時|天|週|個月|年|公尺|秒|分|人|題|次|percent|hours|days|weeks|years|PM|AM|K|NT\$)/i.test(text)) {
       persuasion += 7;
       relevance += 4;
     }
@@ -407,7 +555,7 @@ ${langRule}
     let total = Math.round(structure * 0.25 + persuasion * 0.3 + relevance * 0.25 + delivery * 0.2);
     if (!hitMustHave && surgeries.length >= 2) total = Math.min(total, 58);
 
-    const prefix = persona === 'strict' ? '（考官推了推眼鏡，紅筆圈出關鍵處）' : '（考官微笑點頭，但評分表扣了幾分）';
+    const prefix = persona === 'strict' ? '（考官推了推眼鏡，紅筆圈出關鍵處）' : '（考官微笑點頭，但評分表默默記了一筆）';
     let innerOS;
     if (total >= 82) {
       innerOS = `${prefix}「這題切中『${questionObj.focus}』核心了！結構清楚、觀點穩重。接下來如果你能接住底下這句壓力追問，我幾乎就直接給過了！」`;
@@ -438,8 +586,8 @@ ${langRule}
     if (isLiveConfigured()) {
       const isEn = questionObj.lang === 'en-US';
       const tone = persona === 'strict'
-        ? '你是犀利、直白但專業的台灣嚴格考官／主管，innerOS 要具體點出候選人哪一句話扣分或加分。'
-        : '你是親切、專業且一針見血的台灣資深考官／人資。';
+        ? '你是犀利、直白但專業的台灣嚴格考官／主管，innerOS 要具體點出候選人哪一句話扣分或加分；如果候選人亂講或離題，直接給 25-35 分並犀利吐槽！'
+        : '你是親切、專業且一針見血的台灣資深考官／人資；如果離題也必須老實扣分。';
       const langRule = isEn
         ? '"rewriteShort" (45-65w spoken English), "rewritePro" (80-110w senior English), and "followUp" MUST be in natural English; other fields in Traditional Chinese (Taiwan).'
         : '所有欄位皆須使用道地「台灣繁體中文」，禁止中國用語。';
@@ -453,7 +601,7 @@ ${langRule}
 候選人實際回答：${answer}
 
 【嚴格規定】
-1. 必須 100% 針對本題與候選人實際回答評分，嚴禁答非所問！
+1. 必須 100% 針對本題與候選人實際回答評分，若答非所問或敷衍亂打請給 35 分以下並明確指出！
 2. "surgeries" 必須引用候選人原話問題片段（bad）並給精準改寫（better）。
 3. 同時產出 "rewriteShort"（30秒好背口語版）與 "rewritePro"（進階高分架構版）以及 "followUp"（80% 會緊咬的下一句壓力追問）。
 ${langRule}
@@ -492,16 +640,16 @@ ${langRule}
       } catch (err) {
         if (!err.isTemporaryBusy) throw err;
         const offline = evaluateOffline(params);
-        offline.fallbackNotice = '⚡ Google 免費伺服器此刻塞車，已無縫改用本機題庫引擎評分（不斷線！）';
+        offline.fallbackNotice = '⚡ 雲端 AI 此刻尖峰塞車，已無縫切回智慧抓雷引擎評分（不斷線！）';
         return offline;
       }
     }
 
-    await new Promise(r => setTimeout(r, 240));
+    await new Promise(r => setTimeout(r, 200));
     return evaluateOffline(params);
   }
 
-  /* ======================== 3. 追問二輪接招評分（⚔️ 現場反擊考官追問！） ======================== */
+  /* ======================== 3. 追問二輪接招評分（5 大考科專屬防身範本） ======================== */
 
   async function evaluateFollowUpRebuttal({ followUpQuestion, rebuttal, lang }) {
     const text = (rebuttal || '').trim();
@@ -518,16 +666,16 @@ ${langRule}
       }
     }
 
-    await new Promise(r => setTimeout(r, 220));
+    await new Promise(r => setTimeout(r, 180));
     const isEn = lang === 'en-US';
     const len = isEn ? text.split(/\s+/).filter(Boolean).length : text.length;
     const fu = String(followUpQuestion || '');
-    const isTraffic = /路口|車|圓環|國道|巷弄|罰鍰|讓/.test(fu);
-    const isCivil = /民意代表|長官|資深前輩|個資|重考|加班/.test(fu);
+    const isTraffic = /路口|車|圓環|國道|巷弄|罰鍰|讓|霧燈|煞車|併排|待轉/.test(fu);
+    const isCivil = /民意代表|長官|資深前輩|個資|重考|加班|外包|紙本|廠商|補助|建議/.test(fu);
     const isTeacher = /家長|學生|特教|行政|共備|髒話/.test(fu);
     const isGrad = /論文|組員|假設|空窗期|Offer|英文文件/.test(fu);
 
-    const hasSolid = /具體|數據|方案|備案|底線|原則|法規|確認|溝通|右方|左方|減速|避讓|圓環|安全|依法|通報|同理|實驗|驗證|data|plan|align|verify|metric|backup/i.test(text);
+    const hasSolid = /具體|數據|方案|備案|底線|原則|法規|確認|溝通|右方|左方|減速|避讓|圓環|安全|依法|通報|同理|實驗|驗證|data|plan|align|verify|metric|backup|option/i.test(text);
     const hasWeak = /不知道|沒想過|隨便|只好|看主管|不敢|算了|not sure|I guess/i.test(text);
     let score = 68 + (hasSolid ? 18 : 0) + (len >= 22 ? 8 : -10) - (hasWeak ? 20 : 0);
     score = Math.max(35, Math.min(96, score));
@@ -537,9 +685,9 @@ ${langRule}
     if (isEn) {
       improved = 'Great follow-up. In that edge case, I would stay anchored on our core metric, transparently lay out two concrete trade-off options with timeline impact, and align early so there are zero surprises.';
     } else if (isTraffic) {
-      improved = '依台灣路權與防禦駕駛原則：無分幹支道同等級路口「左方讓右方」、圓環「進入前禮讓環內車」、國道／狹路遇險則優先「減速、開警示、確保人員撤至安全處」，絕不搶快硬闖。';
+      improved = '依台灣路權與防禦駕駛原則：同等級路口「左讓右」、圓環「進讓內」、視線受阻「分段慢探不搶快」、異常急停必先找路肩／安全避車彎並開雙黃燈警示，絕不搶快違規。';
     } else if (isCivil) {
-      improved = '面對這類壓力情境，我會堅持「同理傾聽不對立、依法行政守紅線」：先以透明法規依據婉轉說明立場，同時主動盤點合法的替代協助管道，並即時簽報主管留存書面紀錄。';
+      improved = '面對這類壓力情境，我會堅持「同理傾聽不對立、依法行政守紅線」：先以透明法規與契約依據婉轉說明立場，同時主動盤點合法的替代協助管道，並即時簽報主管留存書面紀錄。';
     } else if (isTeacher) {
       improved = '遇到這類突發或親師爭議時，我會以「孩子安全與受教權」為最高原則：當場冷靜降溫不對吼，事後依據客觀紀錄與家長溫和對齊輔導計畫，並同步通報輔導室與行政團隊共同支援。';
     } else if (isGrad) {
@@ -559,7 +707,46 @@ ${langRule}
     };
   }
 
-  /* ======================== 4. 生成 4:5 戰報卡 PNG ======================== */
+  /* ======================== 4. 預估錄取／過關率計算 & 4:5 爆款戰報卡 PNG ======================== */
+
+  function computePassProfile(avgScore, scenarioId) {
+    const isExam = scenarioId === 'exam' || scenarioId === 'academic';
+    const rateLabel = isExam ? '預估考場過關率' : '預估面試錄取率';
+    if (avgScore >= 86) {
+      return {
+        rateLabel,
+        passRate: Math.min(96, avgScore + 4),
+        rankTitle: isExam ? '👑 榜首穩過等級' : '👑 現場秒發 Offer 等級',
+        color: '#059669',
+        bg: '#ECFDF5'
+      };
+    }
+    if (avgScore >= 75) {
+      return {
+        rateLabel,
+        passRate: Math.max(70, Math.min(86, avgScore - 2)),
+        rankTitle: isExam ? '🔥 考官點頭穩上線' : '🔥 主管點頭進二面',
+        color: '#059669',
+        bg: '#ECFDF5'
+      };
+    }
+    if (avgScore >= 62) {
+      return {
+        rateLabel,
+        passRate: Math.max(44, Math.min(67, avgScore - 11)),
+        rankTitle: '⚡ 差臨門一腳・補關鍵就上',
+        color: '#D97706',
+        bg: '#FFFBEB'
+      };
+    }
+    return {
+      rateLabel,
+      passRate: Math.max(15, Math.min(40, avgScore - 18)),
+      rankTitle: '🚨 踩雷重災區・先練再出門',
+      color: '#E11D48',
+      bg: '#FFF1F2'
+    };
+  }
 
   function drawRoundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -590,7 +777,7 @@ ${langRule}
     return lines;
   }
 
-  function renderReportCardDataUrl({ trackLabel, role, qCount, avgScore, avgMetrics, topQuote, weakestLabel }) {
+  function renderReportCardDataUrl({ scenarioId, trackLabel, role, qCount, avgScore, avgMetrics, topQuote, weakestLabel }) {
     const W = 1080, H = 1350;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -602,15 +789,16 @@ ${langRule}
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    const glow = ctx.createRadialGradient(880, 180, 20, 880, 180, 420);
-    glow.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+    const glow = ctx.createRadialGradient(880, 180, 20, 880, 180, 440);
+    glow.addColorStop(0, 'rgba(16, 185, 129, 0.30)');
     glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
     const font = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
+    const profile = computePassProfile(avgScore, scenarioId);
 
-    drawRoundRect(ctx, 72, 72, 430, 56, 28);
+    drawRoundRect(ctx, 72, 68, 460, 56, 28);
     ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(110, 231, 183, 0.45)';
@@ -621,57 +809,57 @@ ${langRule}
     ctx.font = `800 26px ${font}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🎙️ 面試防雷考官｜實戰評估報告', 98, 100);
+    ctx.fillText('🎙️ 面試防雷考官｜考前體檢戰報', 98, 96);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `900 50px ${font}`;
-    ctx.fillText((role || trackLabel).slice(0, 18), 72, 195);
+    ctx.font = `900 48px ${font}`;
+    ctx.fillText((role || trackLabel).slice(0, 18), 72, 186);
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = `700 26px ${font}`;
-    ctx.fillText(`實戰考科：${trackLabel}（完成 ${qCount} 題）`, 72, 250);
+    ctx.font = `700 25px ${font}`;
+    ctx.fillText(`實戰考科：${trackLabel}（完成 ${qCount} 題）`, 72, 238);
 
-    drawRoundRect(ctx, 72, 305, W - 144, 280, 32);
+    // Score & Pass Rate Card
+    drawRoundRect(ctx, 72, 286, W - 144, 305, 32);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
-
-    const tier = avgScore >= 82 ? { label: '🔥 穩進下一關等級', color: '#059669' }
-      : avgScore >= 68 ? { label: '⚡ 差臨門一腳，修完就能上', color: '#D97706' }
-      : { label: '🚨 高風險踩雷！先練再上戰場', color: '#E11D48' };
 
     ctx.fillStyle = '#64748B';
-    ctx.font = `800 26px ${font}`;
-    ctx.fillText('模擬考官綜合評分', 116, 366);
+    ctx.font = `800 25px ${font}`;
+    ctx.fillText('綜合戰力分', 114, 344);
+    ctx.fillText(profile.rateLabel, 430, 344);
 
-    ctx.fillStyle = tier.color;
-    ctx.font = `900 124px ${font}`;
-    ctx.fillText(String(avgScore), 112, 476);
-
+    ctx.fillStyle = profile.color;
+    ctx.font = `900 116px ${font}`;
+    ctx.fillText(String(avgScore), 110, 442);
     ctx.fillStyle = '#94A3B8';
-    ctx.font = `800 40px ${font}`;
-    ctx.fillText('/ 100', 274, 504);
+    ctx.font = `800 34px ${font}`;
+    ctx.fillText('/100', 252, 468);
 
-    drawRoundRect(ctx, 430, 370, 520, 68, 20);
-    ctx.fillStyle = avgScore >= 82 ? '#ECFDF5' : avgScore >= 68 ? '#FFFBEB' : '#FFF1F2';
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `900 116px ${font}`;
+    ctx.fillText(`${profile.passRate}%`, 426, 442);
+
+    // Viral Rank Pill
+    drawRoundRect(ctx, 110, 506, W - 220, 62, 18);
+    ctx.fillStyle = profile.bg;
     ctx.fill();
-    ctx.fillStyle = tier.color;
+    ctx.fillStyle = profile.color;
     ctx.font = `900 30px ${font}`;
-    ctx.fillText(tier.label, 456, 405);
+    ctx.textAlign = 'center';
+    ctx.fillText(`${profile.rankTitle}｜最需補強：${weakestLabel}`, W / 2, 537);
 
-    ctx.fillStyle = '#334155';
-    ctx.font = `700 25px ${font}`;
-    ctx.fillText(`最需補強項目：${weakestLabel}`, 436, 488);
-
+    // 4 Metrics
     const metrics = [
       { label: '結構邏輯', val: avgMetrics.structure },
       { label: '數據與證據力', val: avgMetrics.persuasion },
       { label: '考點契合度', val: avgMetrics.relevance },
       { label: '表達流暢度', val: avgMetrics.delivery }
     ];
-    let my = 655;
+    let my = 656;
     metrics.forEach(m => {
       ctx.fillStyle = '#E2E8F0';
-      ctx.font = `800 28px ${font}`;
+      ctx.font = `800 27px ${font}`;
       ctx.textAlign = 'left';
       ctx.fillText(m.label, 78, my);
       ctx.textAlign = 'right';
@@ -685,10 +873,11 @@ ${langRule}
       drawRoundRect(ctx, 78, my + 22, Math.max(24, (W - 156) * (m.val / 100)), 18, 9);
       ctx.fillStyle = m.val >= 75 ? '#10B981' : m.val >= 60 ? '#F59E0B' : '#F43F5E';
       ctx.fill();
-      my += 84;
+      my += 82;
     });
 
-    drawRoundRect(ctx, 72, 1005, W - 144, 210, 28);
+    // Examiner OS
+    drawRoundRect(ctx, 72, 1002, W - 144, 212, 28);
     ctx.fillStyle = 'rgba(255, 251, 235, 0.10)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
@@ -698,25 +887,80 @@ ${langRule}
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FCD34D';
     ctx.font = `900 26px ${font}`;
-    ctx.fillText('💭 考官最犀利內心 OS', 110, 1052);
+    ctx.fillText('💭 考官最犀利內心 OS', 110, 1048);
 
     ctx.fillStyle = '#F8FAFC';
-    ctx.font = `700 28px ${font}`;
+    ctx.font = `700 27px ${font}`;
     const qLines = wrapLines(ctx, topQuote, W - 220, 3);
-    qLines.forEach((ln, idx) => ctx.fillText(ln, 110, 1104 + idx * 40));
+    qLines.forEach((ln, idx) => ctx.fillText(ln, 110, 1100 + idx * 40));
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = `700 24px ${font}`;
+    ctx.font = `700 23px ${font}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`面試防雷考官｜${getTotalQuestionCount()} 題台灣原創題庫・開口就能練`, W / 2, 1282);
+    ctx.fillText(`面試防雷考官｜${getTotalQuestionCount()} 題台灣原創題庫・edisonraywu.github.io/tw-mock-interviewer`, W / 2, 1284);
 
     return c.toDataURL('image/png');
   }
 
+  /* ======================== 5. 一鍵匯出「個人考前防雷逐字稿講義」（可存 PDF 列印） ======================== */
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function exportStudySheet({ title, items }) {
+    const today = new Date().toLocaleDateString('zh-TW');
+    const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}｜考前防雷講義</title>
+<style>
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;max-width:780px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.65;}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.btn{background:#059669;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;}
+.item{border:1px solid #cbd5e1;border-radius:14px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid;}
+.tag{display:inline-block;background:#ecfdf5;color:#047857;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:6px;}
+.q{font-size:16px;font-weight:900;margin:0 0 8px;}
+.blk{background:#f8fafc;border-left:4px solid #059669;padding:8px 11px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13.5px;white-space:pre-wrap;}
+.blk.pro{border-left-color:#0f172a;}
+.blk.fu{border-left-color:#e11d48;background:#fff1f2;}
+@media print{.no-print{display:none!important;} body{padding:0;}}
+</style></head><body>
+<div class="top">
+  <div><h1 style="margin:0;font-size:22px;">📄 ${escHtml(title)}｜個人考前防雷逐字稿講義</h1><div style="font-size:12px;color:#64748b;">面試防雷考官 專屬產出・建立日期 ${today}・共 ${items.length} 題</div></div>
+  <button class="btn no-print" onclick="window.print()">🖨️ 列印 / 存成 PDF</button>
+</div>
+${items.map((it, i) => `
+<div class="item">
+  <div class="tag">第 ${i + 1} 題｜${escHtml(it.trackLabel || '')}・${escHtml(it.focus || '')}${it.score != null ? `（實測 ${it.score} 分）` : ''}</div>
+  <div class="q">${escHtml(it.q)}</div>
+  <div class="blk"><strong>🎯 30 秒自然口語必背版：</strong>\n${escHtml(it.rewriteShort)}</div>
+  ${it.rewritePro ? `<div class="blk pro"><strong>🏆 進階高薪／高分架構版：</strong>\n${escHtml(it.rewritePro)}</div>` : ''}
+  ${it.followUp ? `<div class="blk fu"><strong>🔥 預演考官壓力追問：</strong>\n${escHtml(it.followUp)}</div>` : ''}
+</div>`).join('')}
+</body></html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank');
+    if (!win) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '考前防雷逐字稿講義.html';
+      a.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   global.TwMockInterviewer = {
+    FREE_QUOTA_PER_TRACK,
+    PRICING,
     getBank,
     getTotalQuestionCount,
     findTrack,
+    findTrackByIdOnly,
+    isProUnlocked,
+    isQuestionUnlocked,
+    activateLicense,
+    deactivateLicense,
+    computeCodeChecksum,
     getPracticedSet,
     markPracticed,
     getNotebook,
@@ -730,6 +974,8 @@ ${langRule}
     generateQuestions,
     evaluateAnswer,
     evaluateFollowUpRebuttal,
-    renderReportCardDataUrl
+    computePassProfile,
+    renderReportCardDataUrl,
+    exportStudySheet
   };
 })(window);
