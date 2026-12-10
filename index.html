@@ -137,7 +137,7 @@
     /* Scenario Cards */
     .sc-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -468,9 +468,9 @@
     <!-- STAGE 1: 30 秒設定 -->
     <section id="stageSetup" class="stage active">
       <div class="hero-box">
-        <div class="hero-tag">🇹🇼 台灣職場・外商英文・推甄口試專用</div>
-        <h1>明天就要面試怕踩雷？<br />先讓 AI 嚴格主管當面電你 3 題。</h1>
-        <p>手機直接開口回答，3 秒看穿「面試官心裡真實 OS」、抓出扣分地雷句，直接給你可直接背的 90 分高情商逐字稿。</p>
+        <div class="hero-tag">🇹🇼 104 轉職・外商英文・推甄教甄・證照國考題庫</div>
+        <h1>明天就要面試或口試怕踩雷？<br />先讓 AI 嚴格考官當面電你 3 題。</h1>
+        <p>手機直接開口回答，3 秒看穿「考官心裡真實 OS」、抓出扣分地雷句，直接給你可直接背的 90 分高情商逐字稿。</p>
       </div>
 
       <div class="card">
@@ -622,15 +622,16 @@
   <!-- 免費 Gemini API Modal -->
   <div id="apiModal" class="modal-backdrop">
     <div class="modal">
-      <h3>⚙️ 連接免費 Gemini AI（完全免費、免綁信用卡）</h3>
+      <h3>⚙️ 連接免費 AI 考官（支援 Gemini／Groq，皆免費免綁卡）</h3>
       <div style="background:var(--emerald-soft); border:1px solid var(--emerald-border); border-radius:12px; padding:11px 13px; font-size:13px; color:#065f46; margin-bottom:14px;">
-        <strong>文字評分模型在 Google AI Studio 完全免費！</strong><br />
-        • 貼上你的免費 <code>AIza...</code> 金鑰後，考官會針對你貼的 <strong>104 職缺與履歷</strong> 100% 即時出題、犀利評分並量身寫出 90 分逐字稿。<br />
-        • 金鑰僅存在本次分頁 <code>sessionStorage</code>，關閉分頁即自動清除。
+        <strong>支援兩種免費金鑰（自動偵測）：</strong><br />
+        • <strong>Google AI Studio（<code>AIza...</code>）</strong>：會自動輪替 Gemini Flash 與 <strong>Gemma 獨立備援池</strong>防塞車。<br />
+        • <strong>Groq 免費高速鍵（<code>gsk_...</code>，最推！）</strong>：到 <code>console.groq.com</code> 免費申請（免綁卡），<strong>0.5 秒出題評分幾乎不塞車</strong>！<br />
+        • 若尖峰時刻外部伺服器全線塞車，系統會自動無縫切換本機 v2 引擎不斷線。
       </div>
       <div class="field">
-        <label for="apiKeyInput">免費 Gemini API Key（留空則用免 Key 智慧抓雷模式）</label>
-        <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+        <label for="apiKeyInput">免費 API Key（貼 AIza... 或 gsk_...，留空用免 Key 模式）</label>
+        <input id="apiKeyInput" type="password" placeholder="AIzaSy... 或 gsk_..." autocomplete="off" />
       </div>
       <div class="field">
         <label for="proxyInput">或安全代理網址（公開商業營運時使用）</label>
@@ -646,7 +647,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./engine.js?v=3"></script>
+  <script src="./engine.js?v=4"></script>
   <script>
     (function () {
       'use strict';
@@ -863,6 +864,8 @@
           state.results = [];
           renderQuestion(0);
           showStage('stageInterview');
+          if (out.fallbackNotice) toast(out.fallbackNotice);
+          else if (out.usedModel) toast(`✅ 已連線 ${out.usedModel} 出題完成！`);
         } catch (err) {
           showError(`出題失敗：${err.message}（若 Key 有誤，請在右上角切回免 Key 模式測試）`);
         } finally {
@@ -902,7 +905,9 @@
           numEl.textContent = evalRes.total;
           numEl.className = 'score-num ' + (evalRes.total >= 80 ? 'high' : evalRes.total >= 65 ? 'mid' : 'low');
           $('fbVerdict').textContent = evalRes.oneLineVerdict;
-          $('fbEngineTag').textContent = evalRes.live ? '由免費 Gemini AI 即時深度診斷' : '免 Key 智慧抓雷引擎診斷（右上角填免費 Gemini Key 可解鎖深度逐字對答）';
+          $('fbEngineTag').textContent = evalRes.live
+            ? `由 ${evalRes.usedModel || 'AI'} 即時深度診斷`
+            : (evalRes.fallbackNotice || '免 Key 智慧抓雷引擎診斷（右上角填免費 AIza... 或 gsk_... 可解鎖即時深度評分）');
 
           const mDefs = [
             ['結構邏輯', evalRes.scores.structure],

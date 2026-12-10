@@ -165,6 +165,60 @@
           sampleBad: '如果遇到失敗或家長生氣，我會先道歉然後自己想辦法撐過去，如果真的解決不了就趕快找指導教授或主任幫忙處理，盡量不要把事情鬧大。'
         }
       ]
+    },
+    exam: {
+      id: 'exam',
+      icon: '📝',
+      name: '台灣證照／國考／英語口說題庫',
+      shortName: '考試證照衝刺',
+      lang: 'zh-TW',
+      badge: '原創無版權爭議',
+      desc: '含多益／雅思風格英語口說、公職國營口試申論、台灣駕照路權法規情境（原創＋公開題型）',
+      jdPlaceholder: '（選填）想加強的考試科目或弱項，例如：商務英語口說表達意見、公職行政申論、金融證照...',
+      resumePlaceholder: '（選填）你的目標分數或距離考試天數，例如：距離考試剩 14 天，想衝口試 85 分以上...',
+      presets: [
+        {
+          label: '🗣️ 英語口說模擬（原創）',
+          role: '商務英語口說衝刺（原創模擬）',
+          jd: '原創模擬多益／雅思口說風格：限時 60 秒清楚表達立場、提出兩個理由與具體實例。',
+          resume: '目標 1 個月內提升英文口說流暢度與結構邏輯，減少卡詞。'
+        },
+        {
+          label: '🏛️ 公職／國營口試',
+          role: '台灣公職／國營事業複試口試',
+          jd: '考察依法行政、危機溝通、行政中立與為民服務同理心（原創公務情境題）。',
+          resume: '筆試已過關，準備複試口試衝刺 85 分以上。'
+        },
+        {
+          label: '🚗 台灣駕照路權法規',
+          role: '台灣汽機車法規情境口試',
+          jd: '依台灣交通法規方向出原創情境題：無號誌路口路權、行人優先停讓、防禦駕駛處置。',
+          resume: '準備考汽機車駕照，常搞混路權優先順序與法規重點。'
+        }
+      ],
+      defaultQuestions: [
+        {
+          qKey: 'ex_english_opinion',
+          q: '【原創英語口說模擬】Do you agree or disagree that companies should allow employees to work remotely at least two days a week? Give two clear reasons. (可用英文或中文練習結構！)',
+          focus: '立場明確＋雙論點展開（限時 60 秒）',
+          tip: '套用 PREP 結構：Point（立場）→ Reason 1（省通勤提效率）→ Reason 2（留才）→ Example（實例）！',
+          sampleBad: 'I think remote work is good because I do not like traffic jam. Also I can sleep more at home. So I agree with this idea, thank you.'
+        },
+        {
+          qKey: 'ex_civil_service',
+          q: '【台灣公職／國營實戰題】如果你在第一線櫃檯服務，有民眾因資格不符申請補助被拒，當場拍桌大罵並拿出手機錄影揚言投訴媒體，你會怎麼一步步處理？',
+          focus: '依法行政＋情緒降溫＋危機通報',
+          tip: '掌握 4 步：安撫不對嗆 → 移至獨立空間 → 說明法規依據與「替代協助方案」→ 回報主管留紀錄！',
+          sampleBad: '我會先跟他說我們都是照規定辦事沒辦法通融，請他不要錄影也不要大聲吵鬧影響別人，如果他一直罵我就叫保全或請主管出來解決。'
+        },
+        {
+          qKey: 'ex_traffic_law',
+          q: '【台灣駕照路權防禦駕駛題】你開車經過「無號誌」的十字路口，你是支道車、對方是幹道車，而且右側斑馬線剛好有行人準備過馬路。請說出正確的停讓順序與防禦駕駛動作！',
+          focus: '台灣行人優先＋支道讓幹道法規',
+          tip: '鐵則：1. 行人最優先（距 3 公尺以上完全停讓）→ 2. 支道車須停讓幹道車 → 3. 擺頭確認死角再起步！',
+          sampleBad: '我會先按喇叭提醒行人跟旁邊的車，如果看對方車還有一點距離我就趕快加速先過路口，免得塞在中間更危險。'
+        }
+      ]
     }
   };
 
@@ -191,9 +245,20 @@
     return Boolean(cfg.apiKey || cfg.proxyUrl);
   }
 
-  /* ======================== 免費 Gemini 文字模型呼叫（自動防塞車輪替備援） ======================== */
+  /* ======================== 免費 AI 呼叫（自動識別 Gemini / Gemma 獨立池 / Groq 0.5秒極速） ======================== */
 
   let cachedModelList = null;
+
+  function extractJsonBlock(rawText) {
+    const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+    try { return JSON.parse(cleaned); } catch {}
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('模型回傳格式無法解析');
+  }
 
   async function resolveCandidateModels(apiKey) {
     if (cachedModelList && cachedModelList.length) return cachedModelList;
@@ -205,15 +270,16 @@
         const textModels = (json.models || [])
           .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
           .map(m => (m.name || '').replace(/^models\//, ''))
-          .filter(name => name && !/image|audio|tts|embedding|vision|robotics|computer-use/i.test(name));
+          .filter(name => name && !/image|audio|tts|embedding|vision|robotics|computer-use|nano-banana/i.test(name));
 
-        // 優先排不塞車的 flash / flash-lite 家族，去重後取前 5 顆當自動備援池
-        const flashLite = textModels.filter(n => /flash-lite/i.test(n));
         const flashMain = textModels.filter(n => /flash/i.test(n) && !/flash-lite/i.test(n));
-        const others = textModels.filter(n => !/flash/i.test(n) && /gemini/i.test(n));
-        const merged = [...new Set([...defaults, ...flashLite, ...flashMain, ...others])];
+        const flashLite = textModels.filter(n => /flash-lite/i.test(n));
+        // Gemma 系列走獨立運算池，Gemini 尖峰 503 時通常仍然暢通！
+        const gemmaBig = textModels.filter(n => /gemma/i.test(n) && /27b|12b|31b|24b/i.test(n));
+        const gemmaAny = textModels.filter(n => /gemma/i.test(n));
+        const merged = [...new Set([...defaults, ...flashMain.slice(0, 2), ...flashLite.slice(0, 2), ...gemmaBig, ...gemmaAny])];
         if (merged.length) {
-          cachedModelList = merged.slice(0, 6);
+          cachedModelList = merged.slice(0, 8);
           return cachedModelList;
         }
       }
@@ -221,61 +287,101 @@
     return defaults;
   }
 
+  async function callGroqJSON(apiKey, prompt) {
+    const models = ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'llama-3.1-8b-instant'];
+    let lastErr = 'Groq API 請求失敗';
+    for (const model of models) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.55,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'You are a strict, insightful Taiwanese interview coach. Always output valid JSON only.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const text = data?.choices?.[0]?.message?.content || '';
+        return { json: extractJsonBlock(text), usedModel: `Groq ${model}` };
+      }
+      lastErr = data?.error?.message || `HTTP ${res.status}`;
+      if (res.status === 404 || res.status === 429 || res.status === 503) continue;
+      throw new Error(lastErr);
+    }
+    throw new Error(lastErr);
+  }
+
   async function callGeminiJSON(prompt) {
     const cfg = getApiConfig();
-    const bodyObj = {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.6,
-        responseMimeType: 'application/json'
-      }
-    };
 
     if (cfg.proxyUrl) {
       const res = await fetch(cfg.proxyUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.6, responseMimeType: 'application/json' }
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || `代理端點失敗 (${res.status})`);
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+      return { json: extractJsonBlock(raw), usedModel: '雲端代理 AI' };
+    }
+
+    // 自動偵測 Groq 免費金鑰 (gsk_...)
+    if (/^gsk_/i.test(cfg.apiKey)) {
+      return callGroqJSON(cfg.apiKey, prompt);
     }
 
     const candidates = await resolveCandidateModels(cfg.apiKey);
-    let lastErr = 'Gemini 模型目前尖峰塞車，請稍後再試';
+    let lastErr = 'Google 免費模型目前尖峰塞車';
 
     for (let i = 0; i < candidates.length; i++) {
       const model = candidates[i];
+      const isGemma = /gemma/i.test(model);
+      const genConfig = isGemma
+        ? { temperature: 0.55 }
+        : { temperature: 0.6, responseMimeType: 'application/json' };
+
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: genConfig
+        })
       });
       const data = await res.json();
 
       if (res.ok) {
-        // 把這顆暢通的模型挪到最前面，下一題直接秒通
         if (i > 0 && cachedModelList) {
           cachedModelList = [model, ...cachedModelList.filter(m => m !== model)];
         }
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+        return { json: extractJsonBlock(raw), usedModel: model };
       }
 
       const msg = data?.error?.message || `HTTP ${res.status}`;
       lastErr = `${model}: ${msg}`;
 
-      // 404（模型不存在）/ 503（塞車 high demand）/ 429（單模型限流）→ 自動換下一顆免費模型！
-      if (res.status === 404 || res.status === 503 || res.status === 429 || /high demand|overloaded|unavailable/i.test(msg)) {
+      if (res.status === 404 || res.status === 503 || res.status === 429 || /high demand|overloaded|unavailable|not supported/i.test(msg)) {
         continue;
       }
-      // API Key 錯誤（400/401/403）直接停止重試並回報
       throw new Error(msg);
     }
-    throw new Error(`目前免費模型群剛好尖峰塞車，已自動嘗試 ${candidates.length} 個模型仍忙碌（${lastErr}）。請等 10 秒再按一次！`);
+    const busyErr = new Error(lastErr);
+    busyErr.isTemporaryBusy = true;
+    throw busyErr;
   }
 
   /* ======================== 1. 生成 3 題客製面試題 ======================== */
@@ -306,16 +412,25 @@ ${langRule}
     { "qKey": "live_3", "q": "第3題", "focus": "...", "tip": "...", "sampleBad": "..." }
   ]
 }`;
-      const json = await callGeminiJSON(prompt);
-      if (Array.isArray(json.questions) && json.questions.length >= 3) {
-        return { questions: json.questions.slice(0, 3), live: true };
+      try {
+        const { json, usedModel } = await callGeminiJSON(prompt);
+        if (Array.isArray(json.questions) && json.questions.length >= 3) {
+          return { questions: json.questions.slice(0, 3), live: true, usedModel };
+        }
+      } catch (err) {
+        if (!err.isTemporaryBusy) throw err;
+        return {
+          questions: sc.defaultQuestions.map(item => ({ ...item })),
+          live: false,
+          fallbackNotice: '⚡ Google 免費伺服器此刻全線尖峰塞車，已自動切換本機客製題庫不斷線練習！（改貼免費 Groq 金鑰 gsk_ 可 0.5 秒極速不塞車）'
+        };
       }
     }
 
-    await new Promise(r => setTimeout(r, 260));
+    await new Promise(r => setTimeout(r, 220));
     const roleLabel = (role || '').trim();
     const qs = sc.defaultQuestions.map((item, idx) => {
-      if (idx === 0 && roleLabel && sc.lang === 'zh-TW') {
+      if (idx === 0 && roleLabel && sc.lang === 'zh-TW' && scenarioId !== 'exam') {
         return {
           ...item,
           q: `請用 1 分鐘自我介紹，並直接告訴我：針對「${roleLabel}」這個位置，為什麼我們應該選你，而不是其他背景相似的候選人？`
@@ -389,6 +504,21 @@ ${langRule}
         shortSpoken: `遇到實驗卡關或家長情緒激動時，我的第一步絕對不是急著辯解，而是「先承接情緒、再盤點事實」。如果是家長投訴，我會先同理對方擔心孩子的出發點，把客觀紀錄整理清楚約時間面對面溝通，同時提出具體改善方案與追蹤時間點；遇到超出權責的狀況也會帶著「已經整理好的兩個備案」請主管或老師指導，而不是只丟問題。`,
         proVersion: `我會用「穩、拆、備」三步驟面對危機：第一步「穩」——先冷靜傾聽並記錄客觀事實，避免在情緒高點下做錯誤承諾；第二步「拆」——把問題拆成「馬上能止血的短期處置」與「根因修正」，例如親師衝突先還原現場並約定雙週回報，研究失敗先拆變因做最小對照測試；第三步「備」——永遠先準備 Plan B 並主動向指導教授／主任匯報進度，讓團隊放心我是能扛事的人。`,
         followUp: `「如果對方還是不領情、堅持要求你立刻照他不合理的要求改，你底線會畫在哪裡？」`
+      },
+      ex_english_opinion: {
+        shortSpoken: `I strongly agree that companies should offer at least two remote workdays a week. First, it cuts daily commuting stress and gives employees deeper focus time for complex tasks. Second, flexible hybrid policies help companies retain top talent. In my experience, working remotely twice a week actually improved my weekly output while keeping team meetings efficient on office days.`,
+        proVersion: `I firmly support a hybrid model with at least two remote days per week, for two key reasons. First, productivity: eliminating two hours of commuting frees up uninterrupted focus blocks for deep analytical work. Second, talent competitiveness: hybrid flexibility significantly lowers turnover without raising payroll costs. With clear KPIs and core collaboration hours, hybrid work creates a clear win-win.`,
+        followUp: `"What if a junior teammate struggles to stay productive at home—how would you balance flexibility with accountability?"`
+      },
+      ex_civil_service: {
+        shortSpoken: `面對民眾拍桌錄影時，我會照四步冷靜處理：第一，語氣放慢先同理對方的急迫情緒，絕不制止錄影或硬碰硬；第二，主動邀請他到旁邊獨立洽談區坐下喝口水，降低衝突感；第三，把補助資格的法規條文白話說明清楚，同時主動幫他查有沒有其他「替代社會資源或補件管道」；第四，事後完整留存紀錄並向主管回報。`,
+        proVersion: `這類高張力現場我會堅守「先處理情緒、再依法協助」原則：首先以開放傾聽姿態承接民眾焦慮，展現公開透明不怕被錄影的專業度；接著透過空間轉換避免圍觀升溫；再來逐條白話說明客觀法規依據，並主動盤點是否符合其他替代補助或急難救助資格；最後完成事件通報與書面紀錄，兼顧依法行政與機關形象。`,
+        followUp: `「如果這位民眾事後真的找民意代表施壓要求破例通融，你怎麼回覆才不得罪人又能守住法規紅線？」`
+      },
+      ex_traffic_law: {
+        shortSpoken: `這個情境有明確的「絕對優先順序」：第一優先永遠是斑馬線上的行人，必須在距離行人穿越道 3 公尺以上完全煞停禮讓通過；第二，身為無號誌路口的支道車，必須在停止線前停車再開，確實禮讓幹道車先行；最後起步前要左右擺頭確認 A 柱死角沒有機車或二次過馬路的行人，再緩慢通過，絕對不能按喇叭催促或搶快！`,
+        proVersion: `依台灣《道路交通管理處罰條例》與防禦駕駛原則分三層：第一，行人絕對優先——遇行人穿越道有行人準備通過，無論有無號誌皆須保持 3 公尺以上距離完全停讓（未停讓最高可罰 NT$6,000 並記點）；第二，車道優先權——無號誌路口「支道車須停讓幹道車」，應完全停車確認左右無來車；第三，防禦駕駛細節——起步前擺頭避開 A 柱盲區、留意後方機車鑽縫，絕不搶快逼讓。`,
+        followUp: `「法規追問：如果這是兩條同等級、都沒有劃分幹支道的無號誌路口，左方車跟右方車誰要先讓誰？」`
       }
     };
 
@@ -450,6 +580,21 @@ ${langRule}
         re: /(自己想辦法撐過去|找指導教授或主任幫忙|不要把事情鬧大)/i,
         flag: '危機處理只說「自己撐／丟給長官」，少了結構化止血步驟與備案！',
         better: '先冷靜承接情緒與盤點事實，提出短期止血方案，並帶著兩個可行備案向主管／老師匯報'
+      },
+      {
+        re: /(按喇叭提醒|加速先過|先過路口)/i,
+        flag: '嚴重違規與危險駕駛觀念！遇行人與幹道車必須完全停讓，搶快極易肇事且重罰！',
+        better: '距離斑馬線 3 公尺以上完全停讓行人，且支道車須停讓幹道車完全通過後，確認 A 柱死角再緩慢起步'
+      },
+      {
+        re: /(不要錄影|叫保全|照規定辦事沒辦法)/i,
+        flag: '第一線公務現場「制止錄影／生硬回絕」最容易引爆炎上公關危機！',
+        better: '語氣放緩先同理情緒、邀至獨立會談室，用白話說明法規依據並主動查詢替代補助方案'
+      },
+      {
+        re: /(sleep more|do not like traffic jam)/i,
+        flag: '口說理由偏個人偷懶感，商務英語口試應從「工作效率／專注度／團隊留才」切入才拿高分！',
+        better: 'eliminates commuting fatigue and creates uninterrupted focus blocks for high-value tasks'
       }
     ];
 
@@ -596,27 +741,35 @@ ${rewriteLang}
   "followUp": "面試官接下來最可能緊咬追問的一句話",
   "oneLineVerdict": "20字內精準總評"
 }`;
-      const json = await callGeminiJSON(prompt);
-      return {
-        total: Number(json.total) || 70,
-        scores: {
-          structure: Number(json.scores?.structure) || 70,
-          persuasion: Number(json.scores?.persuasion) || 70,
-          relevance: Number(json.scores?.relevance) || 70,
-          delivery: Number(json.scores?.delivery) || 70
-        },
-        innerOS: json.innerOS || '',
-        redFlags: Array.isArray(json.redFlags) ? json.redFlags : [],
-        surgeries: Array.isArray(json.surgeries) ? json.surgeries : [],
-        rewriteShort: json.rewriteShort || json.rewrite || '',
-        rewritePro: json.rewritePro || json.rewrite || '',
-        followUp: json.followUp || '',
-        oneLineVerdict: json.oneLineVerdict || '持續針對弱點修辭就能穩穩過關！',
-        live: true
-      };
+      try {
+        const { json, usedModel } = await callGeminiJSON(prompt);
+        return {
+          total: Number(json.total) || 70,
+          scores: {
+            structure: Number(json.scores?.structure) || 70,
+            persuasion: Number(json.scores?.persuasion) || 70,
+            relevance: Number(json.scores?.relevance) || 70,
+            delivery: Number(json.scores?.delivery) || 70
+          },
+          innerOS: json.innerOS || '',
+          redFlags: Array.isArray(json.redFlags) ? json.redFlags : [],
+          surgeries: Array.isArray(json.surgeries) ? json.surgeries : [],
+          rewriteShort: json.rewriteShort || json.rewrite || '',
+          rewritePro: json.rewritePro || json.rewrite || '',
+          followUp: json.followUp || '',
+          oneLineVerdict: json.oneLineVerdict || '持續針對弱點修辭就能穩穩過關！',
+          live: true,
+          usedModel
+        };
+      } catch (err) {
+        if (!err.isTemporaryBusy) throw err;
+        const offline = evaluateOffline(params);
+        offline.fallbackNotice = '⚡ Google 免費伺服器此刻全線塞車，本題已自動無縫改由 v2 智慧抓雷引擎評分（不斷線！）';
+        return offline;
+      }
     }
 
-    await new Promise(r => setTimeout(r, 380));
+    await new Promise(r => setTimeout(r, 300));
     return evaluateOffline(params);
   }
 
