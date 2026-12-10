@@ -191,28 +191,34 @@
     return Boolean(cfg.apiKey || cfg.proxyUrl);
   }
 
-  /* ======================== 免費 Gemini 文字模型呼叫 ======================== */
+  /* ======================== 免費 Gemini 文字模型呼叫（自動防塞車輪替備援） ======================== */
 
-  let cachedModel = null;
+  let cachedModelList = null;
 
-  async function resolveFlashModel(apiKey) {
-    if (cachedModel) return cachedModel;
+  async function resolveCandidateModels(apiKey) {
+    if (cachedModelList && cachedModelList.length) return cachedModelList;
+    const defaults = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
       if (res.ok) {
         const json = await res.json();
-        const list = (json.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'));
-        const pick =
-          list.find(m => /flash/i.test(m.name) && !/image|audio|tts|thinking|lite/i.test(m.name)) ||
-          list.find(m => /flash/i.test(m.name)) ||
-          list[0];
-        if (pick && pick.name) {
-          cachedModel = pick.name.replace(/^models\//, '');
-          return cachedModel;
+        const textModels = (json.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => (m.name || '').replace(/^models\//, ''))
+          .filter(name => name && !/image|audio|tts|embedding|vision|robotics|computer-use/i.test(name));
+
+        // 優先排不塞車的 flash / flash-lite 家族，去重後取前 5 顆當自動備援池
+        const flashLite = textModels.filter(n => /flash-lite/i.test(n));
+        const flashMain = textModels.filter(n => /flash/i.test(n) && !/flash-lite/i.test(n));
+        const others = textModels.filter(n => !/flash/i.test(n) && /gemini/i.test(n));
+        const merged = [...new Set([...defaults, ...flashLite, ...flashMain, ...others])];
+        if (merged.length) {
+          cachedModelList = merged.slice(0, 6);
+          return cachedModelList;
         }
       }
     } catch {}
-    return 'gemini-flash-latest';
+    return defaults;
   }
 
   async function callGeminiJSON(prompt) {
@@ -237,8 +243,11 @@
       return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
     }
 
-    let model = cachedModel || 'gemini-flash-latest';
-    for (let attempt = 0; attempt < 2; attempt++) {
+    const candidates = await resolveCandidateModels(cfg.apiKey);
+    let lastErr = 'Gemini 模型目前尖峰塞車，請稍後再試';
+
+    for (let i = 0; i < candidates.length; i++) {
+      const model = candidates[i];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
@@ -246,16 +255,27 @@
         body: JSON.stringify(bodyObj)
       });
       const data = await res.json();
-      if (res.status === 404 && attempt === 0) {
-        cachedModel = null;
-        model = await resolveFlashModel(cfg.apiKey);
+
+      if (res.ok) {
+        // 把這顆暢通的模型挪到最前面，下一題直接秒通
+        if (i > 0 && cachedModelList) {
+          cachedModelList = [model, ...cachedModelList.filter(m => m !== model)];
+        }
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+      }
+
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      lastErr = `${model}: ${msg}`;
+
+      // 404（模型不存在）/ 503（塞車 high demand）/ 429（單模型限流）→ 自動換下一顆免費模型！
+      if (res.status === 404 || res.status === 503 || res.status === 429 || /high demand|overloaded|unavailable/i.test(msg)) {
         continue;
       }
-      if (!res.ok) throw new Error(data?.error?.message || `Gemini API 失敗 (${res.status})`);
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+      // API Key 錯誤（400/401/403）直接停止重試並回報
+      throw new Error(msg);
     }
-    throw new Error('找不到可用的 Gemini 文字模型');
+    throw new Error(`目前免費模型群剛好尖峰塞車，已自動嘗試 ${candidates.length} 個模型仍忙碌（${lastErr}）。請等 10 秒再按一次！`);
   }
 
   /* ======================== 1. 生成 3 題客製面試題 ======================== */
