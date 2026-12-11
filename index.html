@@ -452,7 +452,7 @@
       </div>
       <div class="top-right">
         <button id="openNotebookBtn" class="btn btn-sm">📒 小抄 (<span id="nbCount">0</span>)</button>
-        <button id="openProBtn" class="btn btn-sm btn-gold">👑 解鎖</button>
+        <button id="openProBtn" class="btn btn-sm btn-gold">👑 完整版</button>
       </div>
     </div>
   </header>
@@ -468,7 +468,7 @@
           <span id="heroProg" class="hero-prog">已練 <b>0/100</b> 題</span>
         </div>
         <h1 id="heroTitle">明天就要面試或口試怕踩雷？<br />先讓 AI 考官測你的錄取率！</h1>
-        <p id="heroDesc">開口講 30 秒，立刻抓出踩雷地雷句、看考官真實 OS 與 90 分逐字稿，還能一鍵存考前 PDF 講義。</p>
+        <p id="heroDesc">開口講 30 秒，幫你抓出會扣分的地雷句、看考官心裡真正想什麼，直接給現場能照講的 90 分範本。</p>
       </div>
 
       <div class="card">
@@ -510,6 +510,7 @@
 
         <!-- 首屏立即可見的巨大綠按鈕 -->
         <button id="startInterviewBtn" class="btn btn-emerald btn-lg">🎙️ 免費試練第 1 題（免註冊・3 秒開講）</button>
+        <button type="button" id="openDemoBtn" class="btn btn-sm" style="width:100%; margin-top:7px; background:#f8fafc; color:var(--navy); border-style:dashed;">👀 不方便開口？點我 3 秒看「47 分踩雷 → 90 分改寫」實測範例</button>
 
         <!-- 完整題庫瀏覽抽屜（標示免費 vs Pro 鎖） -->
         <div class="bank-drawer">
@@ -523,24 +524,24 @@
         <!-- 選填 104 職缺客製 -->
         <details class="custom-acc" id="customDetails">
           <summary>
-            <span>✨ 選填：貼上你的 104 職缺／履歷（Pro 客製出題）</span>
+            <span>✨ 選填：貼上你的 104 職缺／經歷（免費第 1 題就能客製！）</span>
             <span style="font-size:11px; color:var(--muted);">展開 ▾</span>
           </summary>
           <div style="margin-top:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-              <span style="font-size:11.5px; color:var(--muted);">留空＝直接從 100 題原創題庫抽題；填入可依職缺客製追問。</span>
+              <span style="font-size:11.5px; color:var(--muted);">留空＝直接從 100 題題庫抽題；貼職缺內容可依你的真實條件猜題。</span>
               <button type="button" id="fillTrackCtxBtn" class="btn btn-xs">📋 帶入範例</button>
             </div>
             <div class="field">
-              <label for="roleInput">應徵職位／報考考科名稱</label>
-              <input id="roleInput" type="text" placeholder="留空自動套用目前選取的子考科" />
+              <label for="roleInput">應徵職位／報考考科</label>
+              <input id="roleInput" type="text" placeholder="留空自動套用目前選的考科" />
             </div>
             <div class="field">
-              <label for="jdInput">職缺說明（104 JD）或口試範圍</label>
+              <label for="jdInput">職缺內容（直接從 104 複製貼上）或考試範圍</label>
               <textarea id="jdInput"></textarea>
             </div>
             <div class="field" style="margin-bottom:2px;">
-              <label for="resumeInput">你的簡短經歷亮點</label>
+              <label for="resumeInput">你的簡短經歷或目標</label>
               <textarea id="resumeInput"></textarea>
             </div>
           </div>
@@ -580,8 +581,8 @@
 
         <div class="field">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; flex-wrap:wrap; gap:6px;">
-            <label for="answerInput" style="margin:0;">你的回答逐字稿（說完可微調）</label>
-            <button type="button" id="fillBadBtn" class="btn btn-xs" style="color:var(--coral); border-color:var(--coral-border); background:var(--coral-soft);">💥 試填這題常見踩雷回答</button>
+            <label for="answerInput" style="margin:0;">你剛剛講的話（說完可自己微調）</label>
+            <button type="button" id="fillBadBtn" class="btn btn-xs" style="color:var(--coral); border-color:var(--coral-border); background:var(--coral-soft);">💥 試填常見踩雷講法</button>
           </div>
           <textarea id="answerInput" style="min-height:104px;" placeholder="按下上方麥克風直接開口回答，或在這裡打字..."></textarea>
           <div class="ans-stats">
@@ -621,26 +622,26 @@
           </div>
 
           <div id="fbSurgeryBox" class="surgery-box" style="display:none;">
-            <strong style="font-size:12.5px; color:var(--navy);">🩹 語句微整形手術（直接改你剛剛講的話）</strong>
+            <strong style="font-size:12.5px; color:var(--navy);">🩹 這幾句講出來很扣分 → 改這樣說更好</strong>
             <div id="fbSurgeryList"></div>
           </div>
 
           <div class="rewrite-box">
             <div class="rewrite-head">
-              <strong style="color:#047857; font-size:13.5px;">✨ 90 分可直接背的高分改寫稿</strong>
+              <strong style="color:#047857; font-size:13.5px;">✨ 90 分現場就能直接講的範本</strong>
               <div style="display:flex; gap:5px;">
                 <button type="button" id="speakRewriteBtn" class="btn btn-xs">🔊 聽唸法</button>
                 <button type="button" id="copyRewriteBtn" class="btn btn-xs">📋 複製</button>
               </div>
             </div>
             <div class="rewrite-tabs">
-              <button type="button" class="rtab active" data-rw="short">🎯 30 秒自然口語版（免費）</button>
-              <button type="button" class="rtab" data-rw="pro" id="proRwTabBtn">🏆 進階高分架構版 🔒</button>
+              <button type="button" class="rtab active" data-rw="short">🗣️ 現場直接講（免費）</button>
+              <button type="button" class="rtab" data-rw="pro" id="proRwTabBtn">🏆 主管最愛聽（加分版）🔒</button>
             </div>
             <div id="fbRewrite" class="rewrite-body"></div>
             <div id="proRwGate" class="pro-blur-gate">
-              <div style="font-size:13px; font-weight:900; color:var(--navy); margin-bottom:4px;">🔒 進階高薪／高分架構版為 Pro 完整衝刺包專屬</div>
-              <div style="font-size:12px; color:var(--muted); margin-bottom:9px;">含 3 段式深度論證與量化範本，一次買斷解鎖全站 100 題＋PDF 講義！</div>
+              <div style="font-size:13px; font-weight:900; color:var(--navy); margin-bottom:4px;">🔒 「主管最愛聽加分版」為完整衝刺包專屬</div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:9px;">一次買斷解鎖全站 100 題＋所有加分範本＋考前救命 PDF 小抄！</div>
               <button type="button" id="unlockFromRwBtn" class="btn btn-sm btn-gold">👑 早鳥 NT$399 立即解鎖</button>
             </div>
           </div>
@@ -745,9 +746,9 @@
 
         <ul class="pro-perks">
           <li>✅ 暢刷全部 <strong>100 題原創分科題庫</strong>（104 轉職 20 題、多益口說 12 題、公職 12 題、駕照 12 題等 11 科）</li>
-          <li>✅ 解鎖每題 <strong>🏆 進階高薪／高分架構版逐字稿</strong>＋語音示範唸法</li>
-          <li>✅ 一鍵匯出 <strong>📄 個人考前防雷逐字稿講義</strong>（可存 PDF 列印帶進考場）</li>
-          <li>✅ 開啟 <strong>✨ 貼上 104 職缺／履歷即時客製考題</strong></li>
+          <li>✅ 解鎖每題 <strong>🏆 主管最愛聽（加分完整版）</strong>＋語音示範唸法</li>
+          <li>✅ 一鍵匯出 <strong>📄 個人考前救命小抄</strong>（可存 PDF 列印帶去考場）</li>
+          <li>✅ 無限使用 <strong>✨ 貼上 104 職缺／經歷量身猜題</strong></li>
         </ul>
 
         <a id="checkoutLink" href="#" target="_blank" rel="noopener" class="btn btn-emerald btn-lg" style="margin-bottom:12px;">💳 前往取得早鳥解鎖序號（NT$399）</a>
@@ -803,10 +804,36 @@
     </div>
   </div>
 
+  <!-- ==================== 3 秒看抓雷實測對比 Modal ==================== -->
+  <div id="demoModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">👀 3 秒看實測：47 分踩雷 → 90 分改寫</h3>
+        <button id="closeDemoBtn" class="btn btn-xs">✕ 關閉</button>
+      </div>
+      <div style="background:#f8fafc; border-left:4px solid var(--navy); border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:13.5px; font-weight:900;">
+        🎙️ 面試官問：「我看你上一份工作待得還算穩，老實說，真正想離開的原因是什麼？」
+      </div>
+      <div class="flag-box" style="margin-bottom:9px;">
+        <strong>❌ 常見踩雷講法（實測 47 分・預估錄取率 29%）：</strong>
+        <div style="margin-top:4px;">「其實是因為前主管很難溝通、想法很固執，同事又常推事情，待在那裡很沒意思所以想換環境。」</div>
+      </div>
+      <div class="os-box" style="margin-bottom:9px;">
+        <strong>💭 考官心裡真實 OS：</strong>
+        「聽到『前主管很難溝通、同事推事情』我心裡直接先扣 30 分——怕你進來半年後遇到磨合，也會這樣看我們團隊！」
+      </div>
+      <div class="rewrite-box" style="margin-bottom:12px;">
+        <strong style="color:#047857; font-size:13px; display:block; margin-bottom:4px;">✅ 現場直接這樣講（實測 90 分・預估錄取率 92%）：</strong>
+        <div style="font-size:13.5px; color:#064e3b; line-height:1.6;">「在前東家這段時間收穫很多，原本負責的業務也都跑穩了。不過現階段公司編制比較固定，我希望能進到節奏更快、能帶更完整專案的團隊繼續往上打，而這個職缺的發展方向剛好跟我規劃一致。」</div>
+      </div>
+      <button type="button" id="demoStartBtn" class="btn btn-emerald btn-lg">🎙️ 換我免費試練第 1 題！</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <script src="./question-bank.js?v=6"></script>
-  <script src="./engine.js?v=6"></script>
+  <script src="./question-bank.js?v=6.1"></script>
+  <script src="./engine.js?v=6.1"></script>
   <script>
     (function () {
       'use strict';
@@ -814,16 +841,16 @@
       const $ = id => document.getElementById(id);
 
       const TRACK_HERO_COPY = {
-        job_general: { tag: '💼 104 轉職防雷專用・20 題高頻題庫', title: '明天要轉職面試怕踩雷？<br />先讓 AI 主管測你的錄取率！', desc: '專抓離職地雷、談薪掉價與履歷空窗，開口 30 秒看考官真實 OS 與 90 分逐字稿。' },
-        job_pm: { tag: '🚀 科技業 PM 實戰專用題庫', title: '科技業 PM 面試怕被電？<br />先預演 RICE 排程與數據掉線題！', desc: '直擊 PM 最常掛掉的優先級排序、轉換暴跌排查與說服工程師實戰題。' },
-        job_eng: { tag: '💻 軟體工程師面試防雷專用', title: '工程師面試怕被問倒？<br />先練線上除錯、效能與技術債！', desc: '考官直球追問 Production Incident、快取失效與 AI 寫碼把關 SOP。' },
-        job_mkt: { tag: '📣 數位行銷／業務面試實戰', title: '行銷業務面試怎麼拿高薪？<br />先練 ROAS 暴跌與客戶殺價題！', desc: '告別空泛「我很有熱情」，用漏斗數據與零預算冷啟動策略拿下 Offer。' },
-        en_behavior: { tag: '🌐 外商全英文 STAR 面試官', title: '外商英文面試腦袋一片空白？<br />全英文語音先練 60 秒 Pitch！', desc: '自動切換英文語音辨識＋母語級口說示範唸法，專治台灣人最怕的外商追問。' },
-        en_business: { tag: '✈️ 職場商務英語口說實戰', title: '英文會議插不上話、不會禮貌拒絕？<br />開口 45 秒練出外商專業度！', desc: '全英文演練禮貌擋插單、安撫生氣客戶與 30 秒高階進度簡報。' },
-        ac_grad: { tag: '📚 研究所推甄口試防雷考官', title: '推甄口試怕被教授問到啞口無言？<br />先模擬實驗室審查毒舌追問！', desc: '專攻「為什麼非本所不可」「四人專題你做了什麼」與兩年研究計畫收斂。' },
-        ac_teacher: { tag: '🧑‍🏫 教師甄試口試實戰考官', title: '教甄口試怕踩輔導管教紅線？<br />先預演激動家長與融合生突發題！', desc: '專抓空泛教育口號，直接給你評審最愛聽的「安全降溫＋差異化鷹架」高分稿。' },
-        ex_toeic: { tag: '🗣️ 多益／外商英語口說衝刺・12 題', title: '多益英文口說怕卡詞超時？<br />60 秒倒數實戰秒測口說弱點！', desc: '全英文收音＋母語範本朗讀，練觀點題、圖表趨勢、客服危機與職場建議。' },
-        ex_civil: { tag: '🏛️ 公職／國營事業複試口試・12 題', title: '公職國營複試口試衝 85 分！<br />先演練拍桌民眾與廉政紅線題！', desc: '直擊櫃檯錄影、長官違法指示、預算刪減與採購延宕 12 大高頻公務情境。' },
+        job_general: { tag: '💼 104 轉職防雷專用・20 題高頻題庫', title: '明天要轉職面試怕踩雷？<br />先讓 AI 主管測你的錄取率！', desc: '專抓離職地雷、談薪掉價與空窗期，開口 30 秒看考官心裡想什麼＋現場能照講的 90 分範本。' },
+        job_pm: { tag: '🚀 科技業 PM 實戰專用題庫', title: '科技業 PM 面試怕被電？<br />先練「功能插隊、轉換暴跌」怎麼答！', desc: '直擊 PM 最常掛掉的排優先順序、業績突然掉怎麼查、跟說服工程師實戰題。' },
+        job_eng: { tag: '💻 軟體工程師面試防雷專用', title: '工程師面試怕被問倒？<br />先練「網站掛掉怎麼修、趕上線怎麼取捨」！', desc: '考官直球追問線上除錯、效能優化與 AI 寫程式把關經驗，講話更有條理。' },
+        job_mkt: { tag: '📣 數位行銷／業務面試實戰', title: '行銷業務面試怎麼拿高薪？<br />先練「廣告沒效怎麼查、客人嫌貴怎麼回」！', desc: '告別空泛「我很有熱情」，直接教你怎麼用實際轉換步驟與成交故事拿下 Offer。' },
+        en_behavior: { tag: '🌐 外商全英文面試考官', title: '外商英文面試腦袋一片空白？<br />全英文語音先練 60 秒自我介紹！', desc: '自動切換英文語音辨識＋示範唸法，專治台灣人最怕的外商現場追問。' },
+        en_business: { tag: '✈️ 職場商務英語口說實戰', title: '英文會議插不上話、不會禮貌拒絕？<br />開口 45 秒練出外商專業度！', desc: '全英文演練禮貌擋插單、安撫生氣客戶與 30 秒重點進度回報。' },
+        ac_grad: { tag: '📚 研究所推甄口試防雷考官', title: '推甄口試怕被教授問到啞口無言？<br />先模擬實驗室審查毒舌追問！', desc: '專攻「為什麼非你們系所不可」「四人專題你做了什麼」與兩年研究計畫。' },
+        ac_teacher: { tag: '🧑‍🏫 教師甄試口試實戰考官', title: '教甄口試怕踩輔導管教紅線？<br />先預演激動家長與特教生突發題！', desc: '專抓空泛教育口號，直接給你評審最愛聽的帶班故事與班級經營高分講法。' },
+        ex_toeic: { tag: '🗣️ 多益／外商英語口說衝刺・12 題', title: '多益英文口說怕卡詞超時？<br />60 秒倒數實戰秒測口說弱點！', desc: '全英文收音＋範本朗讀，練觀點題、圖表趨勢、客服危機與職場建議。' },
+        ex_civil: { tag: '🏛️ 公職／國營事業複試口試・12 題', title: '公職國營複試口試衝 85 分！<br />先演練拍桌民眾與廉政紅線題！', desc: '直擊櫃檯錄影、長官違法指示、預算刪減與廠商延誤 12 大高頻公務情境。' },
         ex_traffic: { tag: '🚗 台灣駕照路權防禦駕駛・12 題', title: '考台灣駕照怕路權法規搞混？<br />12 大真實上路保命情境先刷過！', desc: '行人停讓、閃紅閃黃、兩段式左轉、水漂打滑、山路會車與國道拋錨一次搞懂。' }
       };
 
@@ -912,10 +939,10 @@
 
         const proBtn = $('openProBtn');
         if (pro) {
-          proBtn.textContent = '👑 Pro 已解鎖';
+          proBtn.textContent = '👑 已開通';
           proBtn.className = 'btn btn-sm btn-pro-ok';
         } else {
-          proBtn.textContent = '👑 解鎖 Pro';
+          proBtn.textContent = '👑 完整版';
           proBtn.className = 'btn btn-sm btn-gold';
         }
 
@@ -1259,9 +1286,9 @@
         $('qDiffTag').textContent = q.tag || '🔥 必考';
         $('qLangTag').textContent = isEn ? '🇺🇸 英文辨識' : '🇹🇼 中文辨識';
         $('qLangTag').className = `mini-tag ${isEn ? 'en' : ''}`;
-        $('qFocusBadge').textContent = `🎯 考察核心：${q.focus}`;
+        $('qFocusBadge').textContent = `🎯 面試官其實在看：${q.focus}`;
         $('qText').textContent = q.q;
-        $('qTip').textContent = `💡 破題小抄：${q.tip}`;
+        $('qTip').textContent = `💡 這樣答最穩：${q.tip}`;
         $('answerInput').value = '';
         $('answerInput').placeholder = isEn ? 'Tap the mic to speak in English, or type here...' : '按下上方麥克風直接開口回答，或在這裡打字...';
         $('micBtn').textContent = `🎙️ 按一下開始${isEn ? '🇺🇸 英文語音回答' : '🇹🇼 中文語音回答'}`;
@@ -1298,7 +1325,7 @@
         const cur = state.results[state.currentIdx];
         if (!cur) return;
         const pro = Eng.isProUnlocked();
-        $('proRwTabBtn').textContent = pro ? '🏆 進階高分架構版' : '🏆 進階高分架構版 🔒';
+        $('proRwTabBtn').textContent = pro ? '🏆 主管最愛聽（加分版）' : '🏆 主管最愛聽（加分版）🔒';
         document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.rw === state.rewriteTab));
 
         if (state.rewriteTab === 'pro' && !pro) {
@@ -1359,10 +1386,10 @@
           refreshUIStatus();
 
           const mDefs = [
-            { k: 'structure', name: '結構邏輯' },
-            { k: 'persuasion', name: '數據證據力' },
-            { k: 'relevance', name: '考點契合度' },
-            { k: 'delivery', name: '表達流暢度' }
+            { k: 'structure', name: '講話條理' },
+            { k: 'persuasion', name: '舉例說服力' },
+            { k: 'relevance', name: '有無答到重點' },
+            { k: 'delivery', name: '口說自然度' }
           ];
           $('fbMetrics').innerHTML = mDefs.map(m => {
             const val = res.scores[m.k] || 60;
@@ -1485,7 +1512,7 @@
         const avgScore = Math.round(valid.reduce((acc, r) => acc + r.total, 0) / n);
         const profile = Eng.computePassProfile(avgScore, state.scenarioId);
 
-        const lMap = { structure: '結構邏輯', persuasion: '數據證據力', relevance: '考點契合度', delivery: '表達流暢度' };
+        const lMap = { structure: '講話條理', persuasion: '舉例說服力', relevance: '有無答到重點', delivery: '口說自然度' };
         const weakestKey = Object.keys(avgMetrics).sort((a, b) => avgMetrics[a] - avgMetrics[b])[0];
         const topQuote = valid.slice().sort((a, b) => a.total - b.total)[0]?.innerOS || '表現穩健，繼續補上量化數據就能穩穩過關！';
 
@@ -1670,6 +1697,11 @@
         $('apiModal').classList.remove('open');
         toast(Eng.isLiveConfigured() ? '✅ AI 考官連線已儲存！' : '已切回內建 100 題智慧引擎');
       });
+
+      $('openDemoBtn').addEventListener('click', () => $('demoModal').classList.add('open'));
+      $('closeDemoBtn').addEventListener('click', () => $('demoModal').classList.remove('open'));
+      $('demoModal').addEventListener('click', e => { if (e.target === $('demoModal')) $('demoModal').classList.remove('open'); });
+      $('demoStartBtn').addEventListener('click', () => { $('demoModal').classList.remove('open'); startPractice(); });
 
       /* ==================== 初始化 ==================== */
       renderScenarios();

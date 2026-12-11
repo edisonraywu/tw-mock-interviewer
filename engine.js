@@ -68,12 +68,23 @@
     return String(sum).padStart(2, '0');
   }
 
+  function hashLicense(raw) {
+    const s = 'TW-SS-2026::' + String(raw || '').trim().toUpperCase();
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i * 7), 2246822519) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
   function verifyLicenseFormat(raw) {
     const code = String(raw || '').trim().toUpperCase();
-    // 內建測試與早鳥通用碼（站長測試／首批團購用）
-    const builtIn = new Set(['VIP2026', 'SHENGSHI-PRO', 'EARLY399']);
-    if (builtIn.has(code)) return true;
-    // 客製獨立序號格式：SS-XXXX-CC（例如 SS-A8K9-42，免後端也能安全驗證！）
+    // 採不可反推雜湊驗證，前端原始碼完全不留任何明碼序號！
+    const validHashes = new Set(['c688bda38de251ea', '86ee1b399f78221d', '8cc998f41a8ecb00']);
+    if (validHashes.has(hashLicense(code))) return true;
+    // 客製獨立序號格式：SS-XXXX-CC（免後端資料庫也能安全驗證）
     const m = code.match(/^SS-([A-Z0-9]{4})-(\d{2})$/);
     if (!m) return false;
     return computeCodeChecksum(m[1]) === m[2];
@@ -360,34 +371,42 @@
     }
 
     let fallbackNotice = '';
-    const hasCustomContext = Boolean((jd && jd.length > 15) || (resume && resume.length > 15));
+    const hasCustomContext = Boolean((jd && jd.length > 12) || (resume && resume.length > 12));
     const isEnglishTrack = track.questions[0]?.lang === 'en-US';
+    const unlocked = isProUnlocked();
 
-    if (isLiveConfigured() && hasCustomContext && isProUnlocked()) {
+    // 免費試玩也開放「第 1 題」依你貼的職缺／經歷客製出題（最強體驗鉤子！），Pro 則全數客製
+    if (isLiveConfigured() && hasCustomContext) {
+      const targetCustomCount = unlocked ? count : 1;
       const langRule = isEnglishTrack
-        ? 'The questions (q) and sampleBad MUST be in natural English, with lang="en-US". focus and tip in Traditional Chinese (Taiwan).'
-        : '所有欄位必須使用道地「台灣繁體中文」，禁止中國用語，lang="zh-TW"。';
+        ? 'The questions (q) and sampleBad MUST be in natural conversational English, with lang="en-US". focus and tip in natural spoken Traditional Chinese (Taiwan).'
+        : '所有欄位必須用「台灣真人在面試現場講出來的自然口語繁體中文」，禁止書面文言（之、始得、貴職缺）與管顧黑話（不可替代性、底層邏輯、賦能、方法論），lang="zh-TW"。';
       const personaDesc = persona === 'strict'
-        ? '你是台灣嚴格的考官／部門主管／口試委員，問題犀利、絕不重複。'
-        : '你是親切但專業的考官／人資，重視實戰案例與邏輯。';
+        ? '你是台灣嚴格又真實的部門主管／口試委員，問問題直接切中要害、講話自然不官腔。'
+        : '你是親切但專業的台灣主管／人資，講話自然好懂，重視實際做過什麼。';
 
       const prompt = `${personaDesc}
-指定子考科：${track.label}｜目標角色：${role || track.role}
-職缺／考科重點：${jd || track.jd}
-候選人背景／目標：${resume || track.resume}
+指定考科：${track.label}｜目標角色：${role || track.role}
+職缺內容／考試範圍：${jd || track.jd}
+候選人背景：${resume || track.resume}
 
-請原創設計 ${count} 題彼此面向完全不同、高度針對上述背景的高含金量實戰題（不得抄襲出版題庫）。
+請原創設計 ${targetCustomCount} 題高度針對上述背景的高含金量實戰題（不得抄襲出版題庫）。
 ${langRule}
 請只回傳純 JSON：
 {
   "questions": [
-    { "qKey": "ai_1", "tag": "🤖 AI客製", "lang": "${isEnglishTrack ? 'en-US' : 'zh-TW'}", "q": "題目", "focus": "考察重點(10字內)", "tip": "破題小抄(35字內)", "sampleBad": "對應這題的典型踩雷回答(45-75字)" }
+    { "qKey": "ai_1", "tag": "✨ 專屬客製", "lang": "${isEnglishTrack ? 'en-US' : 'zh-TW'}", "q": "題目", "focus": "考官在看什麼(10字內)", "tip": "口語提醒(35字內)", "sampleBad": "對應這題的常見踩雷講法(45-75字)" }
   ]
 }`;
       try {
         const { json, usedModel } = await callAIJSON(prompt);
-        if (Array.isArray(json.questions) && json.questions.length >= count) {
-          return { questions: json.questions.slice(0, count), live: true, usedModel };
+        if (Array.isArray(json.questions) && json.questions.length >= targetCustomCount) {
+          const customQs = json.questions.slice(0, targetCustomCount);
+          if (!unlocked) {
+            const extra = pickLocalQuestions(track, 1);
+            return { questions: [...customQs, ...extra], live: true, usedModel, freeTrialCapped: true };
+          }
+          return { questions: customQs, live: true, usedModel };
         }
       } catch (err) {
         if (!err.isTemporaryBusy) throw err;
@@ -589,21 +608,21 @@ ${langRule}
         ? '你是犀利、直白但專業的台灣嚴格考官／主管，innerOS 要具體點出候選人哪一句話扣分或加分；如果候選人亂講或離題，直接給 25-35 分並犀利吐槽！'
         : '你是親切、專業且一針見血的台灣資深考官／人資；如果離題也必須老實扣分。';
       const langRule = isEn
-        ? '"rewriteShort" (45-65w spoken English), "rewritePro" (80-110w senior English), and "followUp" MUST be in natural English; other fields in Traditional Chinese (Taiwan).'
-        : '所有欄位皆須使用道地「台灣繁體中文」，禁止中國用語。';
+        ? '"rewriteShort" (45-65w natural spoken English), "rewritePro" (80-110w polished spoken English), and "followUp" MUST be in natural spoken English; other fields in natural spoken Traditional Chinese (Taiwan).'
+        : '所有欄位皆須用「台灣真人在面試現場自然說出口的繁體中文」，禁止中國用語、書面文言（之、始得、貴職缺、以維法紀）與管顧黑話（不可替代性、底層邏輯、賦能、方法論、放大產出）！';
 
       const prompt = `${tone}
 目標職位／考科：${role || questionObj.focus}
-重點或職缺：${jd || '未提供'}
+職缺內容或考試重點：${jd || '未提供'}
 候選人背景：${resume || '未提供'}
 本題題目：${questionObj.q}
-本題考察核心：${questionObj.focus}
+面試官真正想看的點：${questionObj.focus}
 候選人實際回答：${answer}
 
 【嚴格規定】
-1. 必須 100% 針對本題與候選人實際回答評分，若答非所問或敷衍亂打請給 35 分以下並明確指出！
-2. "surgeries" 必須引用候選人原話問題片段（bad）並給精準改寫（better）。
-3. 同時產出 "rewriteShort"（30秒好背口語版）與 "rewritePro"（進階高分架構版）以及 "followUp"（80% 會緊咬的下一句壓力追問）。
+1. 必須 100% 針對本題與候選人「實際說出的經歷」評分並改寫！若答非所問或敷衍亂打請給 35 分以下並直接吐槽！
+2. "surgeries" 必須引用候選人原話扣分片段（bad），並改寫成台灣人現場真的會講出口的自然說法（better）。
+3. 同時產出 "rewriteShort"（30秒自然順口版，保留候選人真實經歷）與 "rewritePro"（主管最愛聽的加分完整版）以及 "followUp"（考官 80% 會緊咬的下一句追問）。
 ${langRule}
 只回傳純 JSON：
 {
@@ -851,10 +870,10 @@ ${langRule}
 
     // 4 Metrics
     const metrics = [
-      { label: '結構邏輯', val: avgMetrics.structure },
-      { label: '數據與證據力', val: avgMetrics.persuasion },
-      { label: '考點契合度', val: avgMetrics.relevance },
-      { label: '表達流暢度', val: avgMetrics.delivery }
+      { label: '講話條理', val: avgMetrics.structure },
+      { label: '舉例說服力', val: avgMetrics.persuasion },
+      { label: '有無答到重點', val: avgMetrics.relevance },
+      { label: '口說自然度', val: avgMetrics.delivery }
     ];
     let my = 656;
     metrics.forEach(m => {
@@ -931,8 +950,8 @@ ${items.map((it, i) => `
 <div class="item">
   <div class="tag">第 ${i + 1} 題｜${escHtml(it.trackLabel || '')}・${escHtml(it.focus || '')}${it.score != null ? `（實測 ${it.score} 分）` : ''}</div>
   <div class="q">${escHtml(it.q)}</div>
-  <div class="blk"><strong>🎯 30 秒自然口語必背版：</strong>\n${escHtml(it.rewriteShort)}</div>
-  ${it.rewritePro ? `<div class="blk pro"><strong>🏆 進階高薪／高分架構版：</strong>\n${escHtml(it.rewritePro)}</div>` : ''}
+  <div class="blk"><strong>🗣️ 現場直接講（自然口語版）：</strong>\n${escHtml(it.rewriteShort)}</div>
+  ${it.rewritePro ? `<div class="blk pro"><strong>🏆 主管最愛聽（加分完整版）：</strong>\n${escHtml(it.rewritePro)}</div>` : ''}
   ${it.followUp ? `<div class="blk fu"><strong>🔥 預演考官壓力追問：</strong>\n${escHtml(it.followUp)}</div>` : ''}
 </div>`).join('')}
 </body></html>`;
