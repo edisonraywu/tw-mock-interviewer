@@ -751,7 +751,15 @@
           <li>✅ 無限使用 <strong>✨ 貼上 104 職缺／經歷量身猜題</strong></li>
         </ul>
 
-        <a id="checkoutLink" href="#" target="_blank" rel="noopener" class="btn btn-emerald btn-lg" style="margin-bottom:12px;">💳 前往取得早鳥解鎖序號（NT$399）</a>
+        <div style="background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--ink); margin-bottom:11px; line-height:1.6;">
+          <strong style="display:block; color:var(--navy); margin-bottom:3px;">💬 LINE Pay 早鳥解鎖 3 步驟（安全不踩雷）：</strong>
+          1️⃣ 點下方按鈕私訊省事百貨（先聊聊你的面試／考試需求，確定適合再買）<br />
+          2️⃣ 確認後由站長提供 <strong>LINE Pay</strong> 付款（早鳥 <strong>NT$399</strong> 一次買斷）<br />
+          3️⃣ 收到專屬解鎖序號後，貼到下方輸入框 <strong>1 秒永久開通</strong>！
+        </div>
+
+        <button type="button" id="dmCheckoutBtn" class="btn btn-emerald btn-lg" style="margin-bottom:6px;">💬 私訊省事百貨｜LINE Pay 領序號（NT$399）</button>
+        <div style="text-align:center; font-size:11px; color:var(--muted); margin-bottom:12px;">點擊會自動幫你複製開頭訊息並前往 Threads @easylazydept</div>
 
         <div style="border-top:1px solid var(--line); padding-top:11px;">
           <div class="field" style="margin-bottom:8px;">
@@ -832,8 +840,8 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./question-bank.js?v=6.1"></script>
-  <script src="./engine.js?v=6.1"></script>
+  <script src="./question-bank.js?v=6.2"></script>
+  <script src="./engine.js?v=6.2"></script>
   <script>
     (function () {
       'use strict';
@@ -1579,10 +1587,18 @@
         const pro = Eng.isProUnlocked();
         $('proUnlockedView').style.display = pro ? 'block' : 'none';
         $('proLockedView').style.display = pro ? 'none' : 'block';
-        $('checkoutLink').href = Eng.PRICING.checkoutUrl;
         $('licenseInput').value = '';
         $('proModal').classList.add('open');
       }
+
+      $('dmCheckoutBtn').addEventListener('click', async () => {
+        const track = Eng.findTrack(state.scenarioId, state.trackId);
+        const cleanName = track ? track.label.replace(/\s*\(\d+題\)/, '') : '面試防雷考官';
+        const dmText = `嗨！我剛試玩了面試防雷考官，最近準備「${cleanName}」，想了解早鳥完整版（NT$399）跟 LINE Pay 付款方式～`;
+        try { await navigator.clipboard.writeText(dmText); } catch {}
+        toast('✅ 已複製開頭私訊，正在前往 @easylazydept…');
+        setTimeout(() => window.open(Eng.PRICING.checkoutUrl, '_blank', 'noopener'), 220);
+      });
 
       $('openProBtn').addEventListener('click', openProModal);
       $('closeProBtn').addEventListener('click', () => $('proModal').classList.remove('open'));
